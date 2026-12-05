@@ -237,6 +237,7 @@ position: absolute;
 inset: 0;
 background: linear-gradient(to top, rgba(10, 30, 42, 0.82) 0%, rgba(10, 30, 42, 0.45) 38%, rgba(10, 30, 42, 0) 64%);
 }
+.hpp .hpp-slide__cover,
 .hpp .hpp-slide__video {
 position: absolute;
 inset: 0;
@@ -301,12 +302,18 @@ margin: calc(var(--hpp-slide-h, 300px) / -2) 0 0 calc(var(--hpp-slide-w, 400px) 
 aspect-ratio: auto;
 opacity: var(--hpp-o, 1);
 transform: translate3d(var(--hpp-x, 0px), 0, var(--hpp-z, 0px)) rotateY(var(--hpp-ry, 0deg)) scale(var(--hpp-s, 1));
-transition: transform 0.6s var(--hpp-ease), opacity 0.4s var(--hpp-ease);
+transition: transform 0.6s var(--hpp-ease), opacity 0.4s var(--hpp-ease), visibility 0s;
+will-change: transform, opacity;
+}
+.hpp.hpp--js .hpp-slide[data-offset="far"] {
+visibility: hidden;
+pointer-events: none;
+will-change: auto;
+transition: transform 0.6s var(--hpp-ease), opacity 0.4s var(--hpp-ease), visibility 0s linear 0.6s;
 }
 .hpp.hpp--js .hpp-slider--dragging .hpp-slide,
 .hpp.hpp--js .hpp-slider--still .hpp-slide,
 .hpp.hpp--js .hpp-slider--still .hpp-slide * { transition: none; }
-.hpp.hpp--js .hpp-slide[data-offset="far"] { pointer-events: none; }
 .hpp.hpp--js .hpp-slide[data-active="true"] { cursor: inherit; }
 .hpp.hpp--js .hpp-slide:focus-visible {
 outline: 2px solid var(--hpp-teal);
@@ -370,6 +377,16 @@ font-size: 14px;
 font-weight: 600;
 line-height: 1;
 font-variant-numeric: tabular-nums;
+}
+.hpp.hpp--js .hpp-slide__cover ~ .hpp-slide__video {
+opacity: 0;
+visibility: hidden;
+transition: opacity 0.35s var(--hpp-ease), visibility 0s linear 0.35s;
+}
+.hpp.hpp--js .hpp-slide[data-video="on"] .hpp-slide__cover ~ .hpp-slide__video {
+opacity: 1;
+visibility: visible;
+transition: opacity 0.35s var(--hpp-ease), visibility 0s;
 }
 .hpp.hpp--js .hpp-slide__media::before {
 content: '';
@@ -619,9 +636,6 @@ scroll-behavior: auto !important;
 }
 </style>
 
-<!-- Verbindung zum Medien-Server früh aufbauen (Videos) -->
-<link rel="preconnect" href="https://hamburgpapier-shop-produktion.de">
-
 <div class="hpp" id="hpp-produktion" lang="de">
 
     <!-- ===== Produktion: die zehn Schritte und zwei weitere Einblicke ===== -->
@@ -637,7 +651,8 @@ scroll-behavior: auto !important;
                     <div class="hpp-slider__track">
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/aufbreitung-rohstoffe-zellstoff-recyclingpapier.mp4" muted loop playsinline preload="none"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/9b/09/de/1796507337/hamburgpapier-produktion-01-aufbereitung-cover.webp?ts=1796507337" alt="" width="960" height="540" decoding="async" fetchpriority="high">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/1c/92/fb/1796509572/hamburgpapier-produktion-01-aufbereitung-540p.mp4?ts=1796509572" muted loop playsinline preload="none"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Schritt 1</p>
@@ -647,7 +662,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/papierm%C3%BChle-fasersuspension.mp4" muted loop playsinline preload="none"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/de/9e/b2/1796507337/hamburgpapier-produktion-02-papiermuehle-cover.webp?ts=1796507337" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/69/9a/8c/1796509571/hamburgpapier-produktion-02-papiermuehle-540p.mp4?ts=1796509571" muted loop playsinline preload="none"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Schritt 2</p>
@@ -657,7 +673,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/trocknung-trockenzylinder.mp4" muted loop playsinline preload="none"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/54/1a/9a/1796507337/hamburgpapier-produktion-03-trocknung-cover.webp?ts=1796507337" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/97/ab/b7/1796509571/hamburgpapier-produktion-03-trocknung-540p.mp4?ts=1796509571" muted loop playsinline preload="none"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Schritt 3</p>
@@ -667,7 +684,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/geschwindigkeit-trocknung-1200-m-papierbahn.mp4" muted loop playsinline preload="none"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/26/05/e7/1796507337/hamburgpapier-produktion-04-geschwindigkeit-cover.webp?ts=1796507337" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/3b/18/c7/1796509571/hamburgpapier-produktion-04-geschwindigkeit-540p.mp4?ts=1796509571" muted loop playsinline preload="none"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Schritt 4</p>
@@ -677,7 +695,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/qualitaetskontrolle-mit-scanner.mp4" muted loop playsinline preload="none" data-hpp-prime="true"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/b0/e6/76/1796507337/hamburgpapier-produktion-05-qualitaetskontrolle-cover.webp?ts=1796507337" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/c9/86/d6/1796509571/hamburgpapier-produktion-05-qualitaetskontrolle-540p.mp4?ts=1796509571" muted loop playsinline preload="none" data-hpp-prime="true"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Schritt 5</p>
@@ -687,7 +706,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/mutterollen-aufgewickelt-fuer-toilettenpapier.mp4" muted loop playsinline preload="none"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/31/40/c7/1796507337/hamburgpapier-produktion-06-mutterrollen-cover.webp?ts=1796507337" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/42/81/cf/1796509572/hamburgpapier-produktion-06-mutterrollen-540p.mp4?ts=1796509572" muted loop playsinline preload="none"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Schritt 6</p>
@@ -697,7 +717,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/wicklen-logs-saege-schneiden.mp4" muted loop playsinline preload="none" data-hpp-prime="true"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/5e/f0/14/1796507337/hamburgpapier-produktion-07-wickeln-schneiden-cover.webp?ts=1796507337" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/41/b8/7b/1796509573/hamburgpapier-produktion-07-wickeln-schneiden-540p.mp4?ts=1796509573" muted loop playsinline preload="none" data-hpp-prime="true"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Schritt 7</p>
@@ -707,7 +728,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/weiterverarbeitung-in-verpackungsmaschine.mp4" muted loop playsinline preload="none" data-hpp-prime="true"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/8d/dd/2e/1796507337/hamburgpapier-produktion-08-weiterverarbeitung-cover.webp?ts=1796507337" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/0a/ee/e6/1796509575/hamburgpapier-produktion-08-weiterverarbeitung-540p.mp4?ts=1796509575" muted loop playsinline preload="none" data-hpp-prime="true"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Schritt 8</p>
@@ -717,7 +739,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/umverpackung-in-8-er-verpackungen.mp4" muted loop playsinline preload="none"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/c5/07/74/1796507337/hamburgpapier-produktion-09-umverpackung-cover.webp?ts=1796507337" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/f7/fb/74/1796509575/hamburgpapier-produktion-09-umverpackung-540p.mp4?ts=1796509575" muted loop playsinline preload="none"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Schritt 9</p>
@@ -727,7 +750,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/palettierung-transport.mp4" muted loop playsinline preload="none"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/d7/31/e3/1796507337/hamburgpapier-produktion-10-palettierung-cover.webp?ts=1796507337" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/c4/97/7a/1796509575/hamburgpapier-produktion-10-palettierung-540p.mp4?ts=1796509575" muted loop playsinline preload="none"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Schritt 10</p>
@@ -737,7 +761,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://hamburgpapier-shop-produktion.de/Assents/Papierhantuecher-in-der-Produktion.mp4" muted loop playsinline preload="none" data-hpp-heavy="true"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/74/b0/4a/1796507338/hamburgpapier-produktion-11-foerderband-cover.webp?ts=1796507338" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/3e/c6/2e/1796509576/hamburgpapier-produktion-11-foerderband-540p.mp4?ts=1796509576" muted loop playsinline preload="none"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Einblick</p>
@@ -747,7 +772,8 @@ scroll-behavior: auto !important;
                         </article>
                         <article class="hpp-slide">
                             <div class="hpp-slide__media">
-                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/69/1a/68/1763924613/Video%20Produktion.mp4?ts=1764256857" muted loop playsinline preload="none" data-hpp-heavy="true"></video>
+                                <img class="hpp-slide__cover" src="https://www.hamburgpapier-shop.de/media/9c/3c/03/1796507338/hamburgpapier-produktion-12-stapelroboter-cover.webp?ts=1796507338" alt="" width="960" height="540" decoding="async">
+                                <video class="hpp-slide__video" src="https://www.hamburgpapier-shop.de/media/61/6e/5a/1796509577/hamburgpapier-produktion-12-stapelroboter-540p.mp4?ts=1796509577" muted loop playsinline preload="none"></video>
                             </div>
                             <div class="hpp-slide__body">
                                 <p class="hpp-slide__step">Einblick</p>
@@ -1140,6 +1166,7 @@ var NEXT = 0.5;
 var VISIBLE = 3;
 var total = slides.length;
 var videos = slides.map(function (slide) { return q('.hpp-slide__video', slide); });
+var covers = slides.map(function (slide) { return q('.hpp-slide__cover', slide); });
 var labels = [];
 var kickers = [];
 var dots = [];
@@ -1214,16 +1241,41 @@ try { video.currentTime = 0; } catch (error) {  }
 }, { once: true });
 }
 };
+var warmTicket = 0;
+var whenBuffered = function (video, next) {
+if (!video || video.readyState >= 4) { next(); return; }
+video.addEventListener('canplaythrough', next, { once: true });
+};
 var warm = function () {
 if (!armed) { return; }
-slides.forEach(function (slide, index) {
-var distance = Math.abs(wrap(index - active));
-if (distance > VISIBLE || !videos[index]) { return; }
-var heavy = videos[index].getAttribute('data-hpp-heavy') === 'true';
-loadVideo(index, distance === 0 || (distance === 1 && !lowData && !heavy) ? 2 : 1);
-if (distance > 0) { primeFrame(videos[index]); }
+var ticket = warmTicket += 1;
+loadVideo(active, 2);
+var queue = lowData ? [] : [mod(active + 1), mod(active - 1)].filter(function (index) {
+return videos[index] && videos[index].getAttribute('data-hpp-heavy') !== 'true';
+});
+var chain = function (previous) {
+whenBuffered(videos[previous], function () {
+if (ticket !== warmTicket || !queue.length) { return; }
+var index = queue.shift();
+loadVideo(index, 2);
+chain(index);
 });
 };
+chain(active);
+slides.forEach(function (slide, index) {
+var distance = Math.abs(wrap(index - active));
+if (distance === 0 || distance > VISIBLE || !videos[index] || covers[index]) { return; }
+loadVideo(index, 1);
+primeFrame(videos[index]);
+});
+};
+var startTimer = 0;
+videos.forEach(function (video, index) {
+if (!video) { return; }
+video.addEventListener('playing', function () {
+if (index === active) { slides[index].setAttribute('data-video', 'on'); }
+});
+});
 var armVideos = function () {
 if (armed) { return; }
 armed = true;
@@ -1302,9 +1354,19 @@ slide.setAttribute('tabindex', isActive ? '0' : '-1');
 if (!video) { return; }
 if (!isActive) {
 video.pause();
+slide.removeAttribute('data-video');
 } else if (armed && changed) {
+var begin = function () {
+if (index !== active) { return; }
 restart(video);
 if (canPlay()) { play(video); }
+};
+win.clearTimeout(startTimer);
+if (force || reduced) {
+begin();
+} else {
+startTimer = win.setTimeout(begin, 460);
+}
 }
 });
 if (!changed) { return; }
@@ -1488,7 +1550,11 @@ slides.forEach(function (slide) { slide.style.removeProperty('--hpp-delay'); });
 if (loader.parentNode) { loader.parentNode.removeChild(loader); }
 }, 1900);
 };
-var firstFrame = function () { return !videos[active] || videos[active].readyState >= 2; };
+var firstFrame = function () {
+var cover = covers[active];
+if (cover) { return cover.complete && cover.naturalWidth > 0; }
+return !videos[active] || videos[active].readyState >= 2;
+};
 var tick = function () {
 if (opened) { return; }
 var elapsed = win.performance.now() - started;

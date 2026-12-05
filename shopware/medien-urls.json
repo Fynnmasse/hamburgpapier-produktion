@@ -1,71 +1,151 @@
 {
-    "_hinweis": "Nach dem Hochladen in Shopware bei jedem Video unter \"neu\" die Adresse aus der Medienverwaltung eintragen (Rechtsklick auf das Video > URL kopieren). Dann: node shopware/medien-einsetzen.mjs",
+    "_hinweis": "Adressen der Medien in Shopware. \"alt\" ist die Adresse, die gerade im Block steht, unter \"neu\" kommt die Adresse der neuen Datei aus der Medienverwaltung (Medium anklicken > URL kopieren). Danach: node shopware/medien-einsetzen.mjs",
     "videos": [
         {
-            "datei": "hamburgpapier-produktion-01-aufbereitung.mp4",
+            "datei": "hamburgpapier-produktion-01-aufbereitung-540p.mp4",
             "kachel": "Schritt 1 · Aufbereitung",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/aufbreitung-rohstoffe-zellstoff-recyclingpapier.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/ba/g0/eb/1796506537/hamburgpapier-produktion-01-aufbereitung.mp4?ts=1796506537",
+            "neu": "https://www.hamburgpapier-shop.de/media/1c/92/fb/1796509572/hamburgpapier-produktion-01-aufbereitung-540p.mp4?ts=1796509572"
         },
         {
-            "datei": "hamburgpapier-produktion-02-papiermuehle.mp4",
+            "datei": "hamburgpapier-produktion-02-papiermuehle-540p.mp4",
             "kachel": "Schritt 2 · Papiermühle",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/papierm%C3%BChle-fasersuspension.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/e7/2b/d8/1796506531/hamburgpapier-produktion-02-papiermuehle.mp4?ts=1796506531",
+            "neu": "https://www.hamburgpapier-shop.de/media/69/9a/8c/1796509571/hamburgpapier-produktion-02-papiermuehle-540p.mp4?ts=1796509571"
         },
         {
-            "datei": "hamburgpapier-produktion-03-trocknung.mp4",
+            "datei": "hamburgpapier-produktion-03-trocknung-540p.mp4",
             "kachel": "Schritt 3 · Trocknung",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/trocknung-trockenzylinder.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/d6/df/84/1796506534/hamburgpapier-produktion-03-trocknung.mp4?ts=1796506534",
+            "neu": "https://www.hamburgpapier-shop.de/media/97/ab/b7/1796509571/hamburgpapier-produktion-03-trocknung-540p.mp4?ts=1796509571"
         },
         {
-            "datei": "hamburgpapier-produktion-04-geschwindigkeit.mp4",
+            "datei": "hamburgpapier-produktion-04-geschwindigkeit-540p.mp4",
             "kachel": "Schritt 4 · Geschwindigkeit",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/geschwindigkeit-trocknung-1200-m-papierbahn.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/30/2c/7a/1796506531/hamburgpapier-produktion-04-geschwindigkeit.mp4?ts=1796506531",
+            "neu": "https://www.hamburgpapier-shop.de/media/3b/18/c7/1796509571/hamburgpapier-produktion-04-geschwindigkeit-540p.mp4?ts=1796509571"
         },
         {
-            "datei": "hamburgpapier-produktion-05-qualitaetskontrolle.mp4",
+            "datei": "hamburgpapier-produktion-05-qualitaetskontrolle-540p.mp4",
             "kachel": "Schritt 5 · Qualitätskontrolle",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/qualitaetskontrolle-mit-scanner.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/f4/61/73/1796506531/hamburgpapier-produktion-05-qualitaetskontrolle.mp4?ts=1796506531",
+            "neu": "https://www.hamburgpapier-shop.de/media/c9/86/d6/1796509571/hamburgpapier-produktion-05-qualitaetskontrolle-540p.mp4?ts=1796509571"
         },
         {
-            "datei": "hamburgpapier-produktion-06-mutterrollen.mp4",
+            "datei": "hamburgpapier-produktion-06-mutterrollen-540p.mp4",
             "kachel": "Schritt 6 · Mutterrollen",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/mutterollen-aufgewickelt-fuer-toilettenpapier.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/83/d5/73/1796506536/hamburgpapier-produktion-06-mutterrollen.mp4?ts=1796506536",
+            "neu": "https://www.hamburgpapier-shop.de/media/42/81/cf/1796509572/hamburgpapier-produktion-06-mutterrollen-540p.mp4?ts=1796509572"
         },
         {
-            "datei": "hamburgpapier-produktion-07-wickeln-schneiden.mp4",
+            "datei": "hamburgpapier-produktion-07-wickeln-schneiden-540p.mp4",
             "kachel": "Schritt 7 · Wickeln & Schneiden",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/wicklen-logs-saege-schneiden.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/0d/6f/0f/1796506553/hamburgpapier-produktion-07-wickeln-schneiden.mp4?ts=1796506553",
+            "neu": "https://www.hamburgpapier-shop.de/media/41/b8/7b/1796509573/hamburgpapier-produktion-07-wickeln-schneiden-540p.mp4?ts=1796509573"
         },
         {
-            "datei": "hamburgpapier-produktion-08-weiterverarbeitung.mp4",
+            "datei": "hamburgpapier-produktion-08-weiterverarbeitung-540p.mp4",
             "kachel": "Schritt 8 · Weiterverarbeitung",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/weiterverarbeitung-in-verpackungsmaschine.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/3c/c7/eb/1796506553/hamburgpapier-produktion-08-weiterverarbeitung.mp4?ts=1796506553",
+            "neu": "https://www.hamburgpapier-shop.de/media/0a/ee/e6/1796509575/hamburgpapier-produktion-08-weiterverarbeitung-540p.mp4?ts=1796509575"
         },
         {
-            "datei": "hamburgpapier-produktion-09-umverpackung.mp4",
+            "datei": "hamburgpapier-produktion-09-umverpackung-540p.mp4",
             "kachel": "Schritt 9 · Umverpackung",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/umverpackung-in-8-er-verpackungen.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/43/b4/b1/1796506545/hamburgpapier-produktion-09-umverpackung.mp4?ts=1796506545",
+            "neu": "https://www.hamburgpapier-shop.de/media/f7/fb/74/1796509575/hamburgpapier-produktion-09-umverpackung-540p.mp4?ts=1796509575"
         },
         {
-            "datei": "hamburgpapier-produktion-10-palettierung.mp4",
+            "datei": "hamburgpapier-produktion-10-palettierung-540p.mp4",
             "kachel": "Schritt 10 · Palettierung",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/palettierung-transport.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/98/d5/93/1796506551/hamburgpapier-produktion-10-palettierung.mp4?ts=1796506551",
+            "neu": "https://www.hamburgpapier-shop.de/media/c4/97/7a/1796509575/hamburgpapier-produktion-10-palettierung-540p.mp4?ts=1796509575"
         },
         {
-            "datei": "hamburgpapier-produktion-11-foerderband.mp4",
+            "datei": "hamburgpapier-produktion-11-foerderband-540p.mp4",
             "kachel": "Einblick · Auf dem Förderband",
-            "alt": "https://hamburgpapier-shop-produktion.de/Assents/Papierhantuecher-in-der-Produktion.mp4",
-            "neu": ""
+            "alt": "https://www.hamburgpapier-shop.de/media/f0/aa/7f/1796506560/hamburgpapier-produktion-11-foerderband.mp4?ts=1796506560",
+            "neu": "https://www.hamburgpapier-shop.de/media/3e/c6/2e/1796509576/hamburgpapier-produktion-11-foerderband-540p.mp4?ts=1796509576"
+        },
+        {
+            "datei": "hamburgpapier-produktion-12-stapelroboter-540p.mp4",
+            "kachel": "Einblick · Stapelroboter",
+            "alt": "https://www.hamburgpapier-shop.de/media/69/1a/68/1763924613/Video%20Produktion.mp4?ts=1764256857",
+            "neu": "https://www.hamburgpapier-shop.de/media/61/6e/5a/1796509577/hamburgpapier-produktion-12-stapelroboter-540p.mp4?ts=1796509577"
+        }
+    ],
+    "cover": [
+        {
+            "datei": "hamburgpapier-produktion-01-aufbereitung-cover.webp",
+            "kachel": "Schritt 1 · Aufbereitung",
+            "video_enthaelt": "hamburgpapier-produktion-01-aufbereitung",
+            "neu": "https://www.hamburgpapier-shop.de/media/9b/09/de/1796507337/hamburgpapier-produktion-01-aufbereitung-cover.webp?ts=1796507337"
+        },
+        {
+            "datei": "hamburgpapier-produktion-02-papiermuehle-cover.webp",
+            "kachel": "Schritt 2 · Papiermühle",
+            "video_enthaelt": "hamburgpapier-produktion-02-papiermuehle",
+            "neu": "https://www.hamburgpapier-shop.de/media/de/9e/b2/1796507337/hamburgpapier-produktion-02-papiermuehle-cover.webp?ts=1796507337"
+        },
+        {
+            "datei": "hamburgpapier-produktion-03-trocknung-cover.webp",
+            "kachel": "Schritt 3 · Trocknung",
+            "video_enthaelt": "hamburgpapier-produktion-03-trocknung",
+            "neu": "https://www.hamburgpapier-shop.de/media/54/1a/9a/1796507337/hamburgpapier-produktion-03-trocknung-cover.webp?ts=1796507337"
+        },
+        {
+            "datei": "hamburgpapier-produktion-04-geschwindigkeit-cover.webp",
+            "kachel": "Schritt 4 · Geschwindigkeit",
+            "video_enthaelt": "hamburgpapier-produktion-04-geschwindigkeit",
+            "neu": "https://www.hamburgpapier-shop.de/media/26/05/e7/1796507337/hamburgpapier-produktion-04-geschwindigkeit-cover.webp?ts=1796507337"
+        },
+        {
+            "datei": "hamburgpapier-produktion-05-qualitaetskontrolle-cover.webp",
+            "kachel": "Schritt 5 · Qualitätskontrolle",
+            "video_enthaelt": "hamburgpapier-produktion-05-qualitaetskontrolle",
+            "neu": "https://www.hamburgpapier-shop.de/media/b0/e6/76/1796507337/hamburgpapier-produktion-05-qualitaetskontrolle-cover.webp?ts=1796507337"
+        },
+        {
+            "datei": "hamburgpapier-produktion-06-mutterrollen-cover.webp",
+            "kachel": "Schritt 6 · Mutterrollen",
+            "video_enthaelt": "hamburgpapier-produktion-06-mutterrollen",
+            "neu": "https://www.hamburgpapier-shop.de/media/31/40/c7/1796507337/hamburgpapier-produktion-06-mutterrollen-cover.webp?ts=1796507337"
+        },
+        {
+            "datei": "hamburgpapier-produktion-07-wickeln-schneiden-cover.webp",
+            "kachel": "Schritt 7 · Wickeln & Schneiden",
+            "video_enthaelt": "hamburgpapier-produktion-07-wickeln-schneiden",
+            "neu": "https://www.hamburgpapier-shop.de/media/5e/f0/14/1796507337/hamburgpapier-produktion-07-wickeln-schneiden-cover.webp?ts=1796507337"
+        },
+        {
+            "datei": "hamburgpapier-produktion-08-weiterverarbeitung-cover.webp",
+            "kachel": "Schritt 8 · Weiterverarbeitung",
+            "video_enthaelt": "hamburgpapier-produktion-08-weiterverarbeitung",
+            "neu": "https://www.hamburgpapier-shop.de/media/8d/dd/2e/1796507337/hamburgpapier-produktion-08-weiterverarbeitung-cover.webp?ts=1796507337"
+        },
+        {
+            "datei": "hamburgpapier-produktion-09-umverpackung-cover.webp",
+            "kachel": "Schritt 9 · Umverpackung",
+            "video_enthaelt": "hamburgpapier-produktion-09-umverpackung",
+            "neu": "https://www.hamburgpapier-shop.de/media/c5/07/74/1796507337/hamburgpapier-produktion-09-umverpackung-cover.webp?ts=1796507337"
+        },
+        {
+            "datei": "hamburgpapier-produktion-10-palettierung-cover.webp",
+            "kachel": "Schritt 10 · Palettierung",
+            "video_enthaelt": "hamburgpapier-produktion-10-palettierung",
+            "neu": "https://www.hamburgpapier-shop.de/media/d7/31/e3/1796507337/hamburgpapier-produktion-10-palettierung-cover.webp?ts=1796507337"
+        },
+        {
+            "datei": "hamburgpapier-produktion-11-foerderband-cover.webp",
+            "kachel": "Einblick · Auf dem Förderband",
+            "video_enthaelt": "hamburgpapier-produktion-11-foerderband",
+            "neu": "https://www.hamburgpapier-shop.de/media/74/b0/4a/1796507338/hamburgpapier-produktion-11-foerderband-cover.webp?ts=1796507338"
+        },
+        {
+            "datei": "hamburgpapier-produktion-12-stapelroboter-cover.webp",
+            "kachel": "Einblick · Stapelroboter",
+            "video_enthaelt": "hamburgpapier-produktion-12-stapelroboter",
+            "neu": "https://www.hamburgpapier-shop.de/media/9c/3c/03/1796507338/hamburgpapier-produktion-12-stapelroboter-cover.webp?ts=1796507338"
         }
     ]
 }

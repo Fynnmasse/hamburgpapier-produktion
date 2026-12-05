@@ -306,6 +306,9 @@
     inset: 0;
     background: linear-gradient(to top, rgba(10, 30, 42, 0.82) 0%, rgba(10, 30, 42, 0.45) 38%, rgba(10, 30, 42, 0) 64%);
 }
+/* Cover-Bild und Video liegen deckungsgleich übereinander; das Bild steht sofort,
+   das Video legt sich darüber, sobald es ein Bild liefert */
+.hpp .hpp-slide__cover,
 .hpp .hpp-slide__video {
     position: absolute;
     inset: 0;
@@ -379,13 +382,22 @@
     aspect-ratio: auto;
     opacity: var(--hpp-o, 1);
     transform: translate3d(var(--hpp-x, 0px), 0, var(--hpp-z, 0px)) rotateY(var(--hpp-ry, 0deg)) scale(var(--hpp-s, 1));
-    transition: transform 0.6s var(--hpp-ease), opacity 0.4s var(--hpp-ease);
+    transition: transform 0.6s var(--hpp-ease), opacity 0.4s var(--hpp-ease), visibility 0s;
+    /* Eigene Ebene von Anfang an, damit sie nicht erst beim Blättern angelegt wird */
+    will-change: transform, opacity;
+}
+/* Kacheln außerhalb des sichtbaren Bereichs werden gar nicht gezeichnet
+   (ausgeblendet erst, wenn sie hinausgewandert sind) */
+.hpp.hpp--js .hpp-slide[data-offset="far"] {
+    visibility: hidden;
+    pointer-events: none;
+    will-change: auto;
+    transition: transform 0.6s var(--hpp-ease), opacity 0.4s var(--hpp-ease), visibility 0s linear 0.6s;
 }
 /* Beim Ziehen folgt das Karussell direkt dem Finger */
 .hpp.hpp--js .hpp-slider--dragging .hpp-slide,
 .hpp.hpp--js .hpp-slider--still .hpp-slide,
 .hpp.hpp--js .hpp-slider--still .hpp-slide * { transition: none; }
-.hpp.hpp--js .hpp-slide[data-offset="far"] { pointer-events: none; }
 .hpp.hpp--js .hpp-slide[data-active="true"] { cursor: inherit; }
 .hpp.hpp--js .hpp-slide:focus-visible {
     outline: 2px solid var(--hpp-teal);
@@ -456,6 +468,19 @@
     font-weight: 600;
     line-height: 1;
     font-variant-numeric: tabular-nums;
+}
+
+/* Mit Cover-Bild bleibt das Video unsichtbar, bis es läuft (data-video="on" setzt das Skript
+   nur beim aktiven Schritt). Nachbarn zeigen nur ihr Bild. */
+.hpp.hpp--js .hpp-slide__cover ~ .hpp-slide__video {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s var(--hpp-ease), visibility 0s linear 0.35s;
+}
+.hpp.hpp--js .hpp-slide[data-video="on"] .hpp-slide__cover ~ .hpp-slide__video {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s var(--hpp-ease), visibility 0s;
 }
 
 /* Schatten auf den gekippten Kacheln: dunkel an der äußeren Kante.

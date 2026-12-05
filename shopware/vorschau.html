@@ -12,8 +12,7 @@
 
         Start:  node shopware/vorschau-server.mjs
         Dann:   http://localhost:8765/shopware/vorschau.html
-        Zusätze: ?remote=1  Videos von der alten Adresse laden statt aus Assents/
-                 ?stub=1    für automatische Tests (ersetzt Animations-Takt und Sichtbarkeits-Beobachter)
+        Zusätze: ?stub=1    für automatische Tests (ersetzt Animations-Takt und Sichtbarkeits-Beobachter)
 
         Die Adresse des Theme-CSS ändert sich, wenn das Theme im Shop neu
         kompiliert wird. Wirkt die Vorschau unformatiert: im Shop den Quelltext
@@ -139,12 +138,6 @@
             fetch('produktion-erlebniswelt.html', { cache: 'no-store' })
                 .then(function (response) { return response.text(); })
                 .then(function (html) {
-                    /* Die alte Seite (hamburgpapier-shop-produktion.de) ist offline. Die Vorschau
-                       nimmt die Videos daher aus dem lokalen Ordner Assents/. Mit ?remote=1 bleiben
-                       die Adressen im Block, wie sie im Shop stehen. */
-                    if (params.get('remote') !== '1') {
-                        html = html.split('https://hamburgpapier-shop-produktion.de/Assents/').join('/Assents/');
-                    }
                     /* createContextualFragment führt die enthaltenen Skripte aus – wie im Shop */
                     var fragment = document.createRange().createContextualFragment(html);
                     document.getElementById('vorschau-mount').appendChild(fragment);

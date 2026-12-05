@@ -19,6 +19,7 @@ const types = {
     '.json': 'application/json; charset=utf-8',
     '.md': 'text/plain; charset=utf-8',
     '.avif': 'image/avif',
+    '.webp': 'image/webp',
     '.png': 'image/png',
     '.svg': 'image/svg+xml',
     '.mp4': 'video/mp4',

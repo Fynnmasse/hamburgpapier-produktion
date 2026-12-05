@@ -118,6 +118,8 @@
 
             var total = slides.length;
             var videos = slides.map(function (slide) { return q('.hpp-slide__video', slide); });
+            /* Cover-Bild je Kachel (optional). Mit Cover muss für einen Nachbarn kein Video geladen werden. */
+            var covers = slides.map(function (slide) { return q('.hpp-slide__cover', slide); });
             var labels = [];
             /* Zeile über dem Titel: „Schritt 3 von 10" oder das Wort aus der Kachel, z. B. „Einblick" */
             var kickers = [];
@@ -206,19 +208,49 @@
                     }, { once: true });
                 }
             };
-            /* Sichtbare Nachbarn brauchen ein Standbild; der aktive Schritt und
-               seine direkten Nachbarn werden vorgepuffert */
+            /* Es lädt immer nur ein Video zur Zeit, damit auf langsamen Leitungen nichts den
+               aktiven Schritt ausbremst: zuerst das aktive Video; ist es durchgehend abspielbar,
+               folgt der nächste Schritt, danach der vorherige. Im Datensparmodus bleibt es beim
+               aktiven Video. Kacheln ohne Cover-Bild holen ein Standbild aus ihrem Video. */
+            var warmTicket = 0;
+            var whenBuffered = function (video, next) {
+                if (!video || video.readyState >= 4) { next(); return; }
+                video.addEventListener('canplaythrough', next, { once: true });
+            };
             var warm = function () {
                 if (!armed) { return; }
+                var ticket = warmTicket += 1;
+                loadVideo(active, 2);
+                var queue = lowData ? [] : [mod(active + 1), mod(active - 1)].filter(function (index) {
+                    /* Große Dateien werden als Nachbar nicht vorgepuffert, nur als aktiver Schritt */
+                    return videos[index] && videos[index].getAttribute('data-hpp-heavy') !== 'true';
+                });
+                var chain = function (previous) {
+                    whenBuffered(videos[previous], function () {
+                        if (ticket !== warmTicket || !queue.length) { return; }
+                        var index = queue.shift();
+                        loadVideo(index, 2);
+                        chain(index);
+                    });
+                };
+                chain(active);
                 slides.forEach(function (slide, index) {
                     var distance = Math.abs(wrap(index - active));
-                    if (distance > VISIBLE || !videos[index]) { return; }
-                    /* Große Dateien werden als Nachbar nicht vorgepuffert, nur als aktiver Schritt */
-                    var heavy = videos[index].getAttribute('data-hpp-heavy') === 'true';
-                    loadVideo(index, distance === 0 || (distance === 1 && !lowData && !heavy) ? 2 : 1);
-                    if (distance > 0) { primeFrame(videos[index]); }
+                    if (distance === 0 || distance > VISIBLE || !videos[index] || covers[index]) { return; }
+                    loadVideo(index, 1);
+                    primeFrame(videos[index]);
                 });
             };
+            /* Gezeichnet wird nur das Video des aktiven Schritts, und erst, wenn es wirklich läuft
+               (data-video="on"). Alle anderen Kacheln zeigen ihr Cover-Bild – so bewegen sich
+               beim Blättern nur Bilder und keine Video-Ebenen. */
+            var startTimer = 0;
+            videos.forEach(function (video, index) {
+                if (!video) { return; }
+                video.addEventListener('playing', function () {
+                    if (index === active) { slides[index].setAttribute('data-video', 'on'); }
+                });
+            });
             var armVideos = function () {
                 if (armed) { return; }
                 armed = true;
@@ -307,9 +339,21 @@
                     if (!video) { return; }
                     if (!isActive) {
                         video.pause();
+                        slide.removeAttribute('data-video');
                     } else if (armed && changed) {
-                        restart(video);
-                        if (canPlay()) { play(video); }
+                        /* Erst starten, wenn die Kachel angekommen ist: während der Bewegung
+                           soll kein Video anlaufen und dekodiert werden */
+                        var begin = function () {
+                            if (index !== active) { return; }
+                            restart(video);
+                            if (canPlay()) { play(video); }
+                        };
+                        win.clearTimeout(startTimer);
+                        if (force || reduced) {
+                            begin();
+                        } else {
+                            startTimer = win.setTimeout(begin, 460);
+                        }
                     }
                 });
                 if (!changed) { return; }
@@ -513,7 +557,12 @@
                         if (loader.parentNode) { loader.parentNode.removeChild(loader); }
                     }, 1900);
                 };
-                var firstFrame = function () { return !videos[active] || videos[active].readyState >= 2; };
+                /* Bereit, sobald die mittlere Kachel etwas zeigt: ihr Cover-Bild oder das erste Videobild */
+                var firstFrame = function () {
+                    var cover = covers[active];
+                    if (cover) { return cover.complete && cover.naturalWidth > 0; }
+                    return !videos[active] || videos[active].readyState >= 2;
+                };
                 var tick = function () {
                     if (opened) { return; }
                     var elapsed = win.performance.now() - started;
