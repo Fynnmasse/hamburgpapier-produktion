@@ -13,7 +13,6 @@
    · Schriften kommen vom Theme (Comfortaa / Open Sans), es wird nichts geladen.
    · Zustandsklassen an der Wurzel setzt das Skript:
        .hpp--js     Skript läuft (erst dann gelten versteckte Startzustände)
-       .hpp--video  Hero-Video liefert Bilder und wird eingeblendet
    ========================================================================== */
 
 /* --- Wurzel + Tokens (Farben der Shop-Startseite) -------------------------- */
@@ -34,6 +33,7 @@
     --hpp-surface-tint: #eef4f7;    /* helles Blau: getönte Abschnitte und Felder */
     --hpp-surface-hover: #f4f7f9;
     --hpp-surface-media: #e9edef;   /* Platzhalter hinter Videos */
+    --hpp-band: #ffffff;            /* Fläche hinter den Produktionsschritten */
 
     /* Linien */
     --hpp-line: #e3e7ea;
@@ -46,11 +46,12 @@
     --hpp-radius-xl: 24px;
     --hpp-radius-pill: 999px;
     --hpp-shadow-card: 0 1px 2px rgba(22, 35, 47, 0.04);
-    --hpp-shadow-raised: 0 12px 28px -18px rgba(15, 61, 86, 0.35);
+    --hpp-shadow-raised: 0 8px 20px -12px rgba(22, 35, 47, 0.16);
 
     /* Raster */
     --hpp-container: 1200px;
     --hpp-gutter: 20px;
+    --hpp-edge: clamp(20px, 4vw, 64px);   /* schmaler Seitenrand der vollbreiten Abschnitte */
     --hpp-inset: 12px;
 
     /* Bewegung */
@@ -61,12 +62,8 @@
     --hpp-font-heading: "Comfortaa", sans-serif;
     --hpp-font-body: "Open Sans", sans-serif;
 
-    /* Setzt das Skript: Höhe eines mitlaufenden Shop-Headers und Abstand des
-       Blocks zum Seitenanfang (damit der Hero in den ersten Bildschirm passt). */
+    /* Setzt das Skript: Höhe eines mitlaufenden Shop-Headers */
     --hpp-top: 0px;
-    --hpp-page-top: 0px;
-    /* Bildschirmhöhe; wird unten auf die kleinste sichtbare Höhe (svh) umgestellt */
-    --hpp-vh: 100vh;
 
     position: relative;
     isolation: isolate;
@@ -90,11 +87,6 @@
 
 @supports not (overflow: clip) {
     .hpp { overflow-x: hidden; }
-}
-
-/* Handys/Tablets: mit eingeblendeter Adressleiste rechnen */
-@supports (height: 100svh) {
-    .hpp { --hpp-vh: 100svh; }
 }
 
 /* --- Reset innerhalb des Blocks ------------------------------------------- */
@@ -149,10 +141,12 @@
     font-family: var(--hpp-font-heading);
     font-weight: 700;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: normal;
     text-transform: none;
     text-wrap: balance;
 }
+.hpp h1,
+.hpp h2 { letter-spacing: -0.01em; }
 .hpp h2 { font-size: clamp(30px, 2.2vw + 14px, 44px); }
 .hpp h3 { font-size: 22px; line-height: 1.25; }
 
@@ -190,32 +184,6 @@
     line-height: 1.6;
 }
 
-/* Schmale Textspalte: mittig im Raster, Text linksbündig */
-.hpp .hpp-intro {
-    max-width: 760px;
-    margin-inline: auto;
-    text-align: center;
-}
-.hpp .hpp-intro h2 { margin-bottom: 20px; }
-.hpp .hpp-intro .hpp-lead { margin-inline: auto; }
-
-/* Textlink */
-.hpp .hpp-link,
-.hpp .hpp-link:focus {
-    color: var(--hpp-teal);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: var(--hpp-line-strong);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    transition: color var(--hpp-hover), text-decoration-color var(--hpp-hover);
-}
-.hpp .hpp-link:hover {
-    color: var(--hpp-navy);
-    text-decoration: underline;
-    text-decoration-color: currentColor;
-}
-
 /* Pause/Play-Taste: zwei Balken, im angehaltenen Zustand ein Dreieck */
 .hpp .hpp-toggle {
     position: relative;
@@ -229,7 +197,7 @@
     background: var(--hpp-surface);
     color: var(--hpp-navy);
     cursor: pointer;
-    transition: border-color var(--hpp-hover), background-color var(--hpp-hover);
+    transition: border-color var(--hpp-hover), background-color var(--hpp-hover), transform 0.12s var(--hpp-ease);
 }
 .hpp .hpp-toggle:hover {
     border-color: var(--hpp-navy);
@@ -261,137 +229,33 @@
 }
 .hpp .hpp-toggle[data-state="paused"]::after { content: none; }
 
-/* Sanftes Einblenden beim Scrollen (nur wenn das Skript läuft) */
-.hpp.hpp--js [data-hpp-reveal] {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
-    transition: opacity 0.6s var(--hpp-ease), transform 0.6s var(--hpp-ease);
-    transition-delay: calc(var(--hpp-i, 0) * 70ms);
-}
-.hpp.hpp--js [data-hpp-reveal].is-in {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-}
-
 /* ==========================================================================
-   Hero — Video-Kachel, darunter das angesetzte Titelfeld
-   ========================================================================== */
-.hpp .hpp-hero {
-    display: grid;
-    margin: 0;
-    padding: var(--hpp-inset) var(--hpp-inset) 0;
-}
-/* Video und Titelfeld liegen in derselben Zelle übereinander */
-.hpp .hpp-hero__media,
-.hpp .hpp-hero__panel { grid-area: 1 / 1; }
-
-.hpp .hpp-hero__media {
-    position: relative;
-    /* Füllt genau das Fenster unterhalb des Shop-Headers (--hpp-page-top misst das Skript).
-       Auf Hochkant-Handys höchstens 110 % der Breite, damit vom Querformat-Video nicht zu viel
-       abgeschnitten wird; braucht der Text mehr Platz, wächst die Kachel mit. */
-    min-height: clamp(240px, calc(var(--hpp-vh) - var(--hpp-page-top) - var(--hpp-inset) * 2), 110vw);
-    overflow: hidden;
-    border-radius: var(--hpp-radius-xl);
-    background: var(--hpp-surface-media);
-}
-
-/* Winziges Vorschaubild, stark weichgezeichnet, bis das Video Bilder liefert */
-.hpp .hpp-hero__poster {
-    position: absolute;
-    inset: -40px;
-    background-position: center;
-    background-size: cover;
-    filter: blur(22px);
-}
-
-.hpp .hpp-hero__media::after {
-    /* Abdunklung, damit der weiße Text auf jedem Videobild lesbar bleibt */
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(10, 30, 42, 0.52);
-}
-
-.hpp .hpp-hero__video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    object-fit: cover;
-}
-
-.hpp .hpp-hero__toggle,
-.hpp .hpp-hero__toggle:hover {
-    position: absolute;
-    right: 16px;
-    bottom: 16px;
-    z-index: 3;
-    border-color: transparent;
-    background: var(--hpp-navy);
-    color: #ffffff;
-}
-.hpp .hpp-hero__toggle:hover { background: var(--hpp-teal-dark); }
-.hpp .hpp-hero__toggle:focus-visible {
-    outline-color: #ffffff;
-    box-shadow: 0 0 0 4px var(--hpp-navy);
-}
-.hpp.hpp--js .hpp-hero__video {
-    opacity: 0;
-    transition: opacity 0.9s ease;
-}
-.hpp.hpp--js.hpp--video .hpp-hero__video { opacity: 1; }
-
-/* Titel und Einleitung mittig auf dem Video */
-.hpp .hpp-hero__panel {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 48px 0 72px;
-    text-align: center;
-    pointer-events: none;
-}
-.hpp .hpp-hero__panel a { pointer-events: auto; }
-
-.hpp .hpp-hero__title {
-    max-width: 1100px;
-    margin-inline: auto;
-    color: #ffffff;
-    font-size: clamp(30px, 3.4vw + 16px, 64px);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-}
-
-.hpp .hpp-hero__lead {
-    max-width: 760px;
-    margin: clamp(16px, 1.8vw, 24px) auto 0;
-    color: rgba(255, 255, 255, 0.92);
-    font-size: clamp(16px, 0.4vw + 15px, 20px);
-    line-height: 1.6;
-    text-wrap: balance;
-}
-
-/* ==========================================================================
-   Produktion — Schritt-Karussell im getönten Band
+   Produktion — Coverflow-Karussell
    ========================================================================== */
 .hpp .hpp-prod {
     margin: 0;
-    padding: clamp(40px, 5vw, 64px) 0 0;
+    padding: 0;
     scroll-margin-top: 96px;
 }
 
-/* Getöntes Band mit dem Karussell */
+/* Band mit dem Karussell: volle Breite, erster Abschnitt der Seite */
 .hpp .hpp-band {
-    margin: 0 var(--hpp-inset);
+    margin: 0;
     padding: clamp(32px, 4.4vw, 60px) 0 clamp(28px, 3.6vw, 48px);
     overflow: hidden;
-    border-radius: var(--hpp-radius-xl);
-    background: var(--hpp-surface-tint);
+    background: var(--hpp-band);
 }
-.hpp .hpp-band__head { margin-bottom: clamp(16px, 2.2vw, 28px); }
+/* Volle Breite: Überschrift, Slider und Steuerung beginnen am schmalen Seitenrand
+   statt am 1200er-Raster */
+.hpp .hpp-band .hpp-container {
+    width: auto;
+    margin-inline: var(--hpp-edge);
+}
+.hpp .hpp-band__head {
+    margin-bottom: clamp(12px, 1.6vw, 24px);
+    text-align: center;
+}
+.hpp .hpp-band__lead { margin: 12px auto 0; }
 .hpp .hpp-band__title {
     color: var(--hpp-navy);
     font-size: clamp(28px, 2vw + 16px, 44px);
@@ -403,48 +267,44 @@
 .hpp .hpp-slider:focus-visible { outline: none; }
 .hpp .hpp-slider--dragging { -webkit-user-select: none; user-select: none; }
 
-/* Der erste Schritt steht bündig mit dem Raster, die Reihe läuft rechts aus dem Band */
+/* Ohne Skript: eine waagerecht scrollbare Reihe von Video-Kacheln */
 .hpp .hpp-slider__viewport {
-    padding: 16px max(var(--hpp-gutter), calc((100% - var(--hpp-container)) / 2)) 28px;
+    padding: 8px var(--hpp-edge) 28px;
     overflow-x: auto;
     overflow-y: hidden;
-    cursor: grab;
-    touch-action: pan-y;
 }
-.hpp.hpp--js .hpp-slider__viewport { overflow: hidden; }
 .hpp .hpp-slider__viewport:focus-visible { outline-offset: -4px; }
-.hpp .hpp-slider--dragging .hpp-slider__viewport { cursor: grabbing; }
 
 .hpp .hpp-slider__track {
     display: flex;
-    gap: 20px;
-    will-change: transform;
+    gap: 12px;
 }
 
+/* Kachel: Video füllt die Fläche, Text liegt unten links darauf */
 .hpp .hpp-slide {
-    display: flex;
-    flex: 0 0 clamp(280px, 28vw, 392px);
-    flex-direction: column;
+    position: relative;
+    flex: 0 0 min(86%, 560px);
+    aspect-ratio: 16 / 10;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--hpp-line);
     border-radius: var(--hpp-radius-lg);
-    background: var(--hpp-surface);
-    box-shadow: var(--hpp-shadow-card);
+    background: var(--hpp-ink);
     cursor: pointer;
-    transition: box-shadow 0.28s var(--hpp-ease), border-color 0.28s var(--hpp-ease);
 }
-.hpp .hpp-slide[data-active="true"] {
-    border-color: var(--hpp-line-outline);
-    box-shadow: var(--hpp-shadow-raised);
-}
-.hpp .hpp-slide:focus-visible { outline-offset: -2px; }
+.hpp .hpp-slide:focus-visible { outline-offset: 3px; }
 
 .hpp .hpp-slide__media {
-    position: relative;
-    aspect-ratio: 16 / 10;
+    position: absolute;
+    inset: 0;
     overflow: hidden;
     background: var(--hpp-surface-media);
+}
+.hpp .hpp-slide__media::after {
+    /* Abdunklung von unten, damit der Text auf jedem Videobild lesbar bleibt */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(10, 30, 42, 0.82) 0%, rgba(10, 30, 42, 0.45) 38%, rgba(10, 30, 42, 0) 64%);
 }
 .hpp .hpp-slide__video {
     position: absolute;
@@ -453,77 +313,215 @@
     height: 100%;
     max-width: none;
     object-fit: cover;
-    transition: opacity 0.28s var(--hpp-ease);
 }
 
 .hpp .hpp-slide__body {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
     display: grid;
-    flex: 1;
     gap: 8px;
-    align-content: start;
-    padding: 20px 22px 24px;
+    max-width: 560px;
+    padding: 24px;
 }
 .hpp .hpp-slide__step {
-    color: var(--hpp-teal);
-    font-size: 13px;
-    font-weight: 700;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 14px;
+    font-weight: 600;
     line-height: 1.2;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
 }
 .hpp .hpp-slide__title {
-    font-size: 22px;
-    line-height: 1.25;
+    color: #ffffff;
+    font-size: clamp(20px, 0.8vw + 16px, 28px);
+    line-height: 1.2;
     overflow-wrap: break-word;
 }
 .hpp .hpp-slide__text {
-    color: var(--hpp-ink-soft);
+    color: rgba(255, 255, 255, 0.9);
     font-size: 16px;
-    line-height: 1.55;
+    line-height: 1.5;
     overflow-wrap: break-word;
 }
 
-/* Fußzeile des Karussells: Fortschritt, Zähler, Pfeile */
-.hpp .hpp-slider__foot {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-.hpp .hpp-slider__progress {
+/* --- Coverflow-Karussell (mit Skript) --------------------------------------
+   Alle Kacheln liegen in der Bühnenmitte übereinander. Das Skript setzt je
+   Kachel --hpp-x (Verschiebung), --hpp-z (Tiefe), --hpp-ry (Drehung),
+   --hpp-shade (Schatten) und --hpp-o (Deckkraft). Der aktive Schritt steht
+   flach vorn, die Nachbarn sind um 40° gekippt. Bewegt werden nur transform
+   und opacity. */
+.hpp.hpp--js .hpp-slider__viewport {
     position: relative;
-    flex: 1 1 auto;
-    max-width: 360px;
-    height: 3px;
+    height: var(--hpp-stage-h, 360px);
+    margin: 0 0 16px;
+    padding: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+}
+.hpp.hpp--js .hpp-slider--dragging .hpp-slider__viewport { cursor: grabbing; }
+
+.hpp.hpp--js .hpp-slider__track {
+    display: block;
+    position: absolute;
+    inset: 0;
+    perspective: 1200px;
+}
+.hpp.hpp--js .hpp-slide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--hpp-slide-w, 400px);
+    height: var(--hpp-slide-h, 300px);
+    margin: calc(var(--hpp-slide-h, 300px) / -2) 0 0 calc(var(--hpp-slide-w, 400px) / -2);
+    aspect-ratio: auto;
+    opacity: var(--hpp-o, 1);
+    transform: translate3d(var(--hpp-x, 0px), 0, var(--hpp-z, 0px)) rotateY(var(--hpp-ry, 0deg)) scale(var(--hpp-s, 1));
+    transition: transform 0.6s var(--hpp-ease), opacity 0.4s var(--hpp-ease);
+}
+/* Beim Ziehen folgt das Karussell direkt dem Finger */
+.hpp.hpp--js .hpp-slider--dragging .hpp-slide,
+.hpp.hpp--js .hpp-slider--still .hpp-slide,
+.hpp.hpp--js .hpp-slider--still .hpp-slide * { transition: none; }
+.hpp.hpp--js .hpp-slide[data-offset="far"] { pointer-events: none; }
+.hpp.hpp--js .hpp-slide[data-active="true"] { cursor: inherit; }
+.hpp.hpp--js .hpp-slide:focus-visible {
+    outline: 2px solid var(--hpp-teal);
+    outline-offset: 3px;
+}
+
+/* --- Einstieg beim Laden ---------------------------------------------------
+   .hpp-slider--intro    Ladeanzeige: nur die mittlere Kachel, klein (--hpp-s)
+   .hpp-slider--opening  das Karussell zieht sich auf: Kachel wächst, Nachbarn fächern auf,
+                         Steuerung und Text steigen ein */
+.hpp.hpp--js .hpp-slider--intro .hpp-slider__viewport,
+.hpp.hpp--js .hpp-slider--opening .hpp-slider__viewport {
+    pointer-events: none;
+    cursor: default;
+}
+.hpp.hpp--js .hpp-slider--opening .hpp-slide {
+    transition:
+        transform 1.2s cubic-bezier(0.65, 0, 0.35, 1) var(--hpp-delay, 0s),
+        opacity 0.7s var(--hpp-ease) calc(var(--hpp-delay, 0s) + 0.2s);
+}
+.hpp.hpp--js .hpp-slider--opening .hpp-slide__media::before {
+    transition: opacity 1.2s var(--hpp-ease) var(--hpp-delay, 0s);
+}
+.hpp.hpp--js .hpp-slider--intro .hpp-slider__foot,
+.hpp.hpp--js .hpp-slider--intro .hpp-slider__detail {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+}
+.hpp.hpp--js .hpp-slider--opening .hpp-slider__foot,
+.hpp.hpp--js .hpp-slider--opening .hpp-slider__detail {
+    transition: opacity 0.6s var(--hpp-ease) 0.7s, transform 0.6s var(--hpp-ease) 0.7s;
+}
+.hpp.hpp--js .hpp-slider--opening .hpp-slider__detail { transition-delay: 0.8s; }
+
+/* Ladeanzeige unter der kleinen Kachel: Linie und Prozentzahl */
+.hpp .hpp-slider__loader {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    z-index: 200;
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+    transform: translate3d(-50%, 0, 0);
+    transition: opacity 0.3s var(--hpp-ease);
+}
+.hpp .hpp-slider--opening .hpp-slider__loader { opacity: 0; }
+.hpp .hpp-slider__loader-bar {
+    position: relative;
+    display: block;
+    width: 160px;
+    height: 2px;
     overflow: hidden;
     border-radius: var(--hpp-radius-pill);
     background: var(--hpp-line-strong);
 }
-.hpp .hpp-slider__progress-fill {
+.hpp .hpp-slider__loader-bar::after {
+    content: '';
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 0%;
-    border-radius: inherit;
+    inset: 0;
     background: var(--hpp-navy);
+    transform: scaleX(var(--hpp-load, 0));
+    transform-origin: left center;
 }
-.hpp .hpp-slider__count {
-    color: var(--hpp-ink-soft);
+.hpp .hpp-slider__loader-count {
+    color: var(--hpp-navy);
     font-size: 14px;
     font-weight: 600;
     line-height: 1;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
 }
-.hpp .hpp-slider__current { color: var(--hpp-navy); }
-.hpp .hpp-slider__arrows {
+
+/* Schatten auf den gekippten Kacheln: dunkel an der äußeren Kante.
+   Der Text zum Schritt steht mit Skript unter dem Karussell, nicht auf dem Video. */
+.hpp.hpp--js .hpp-slide__media::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: var(--hpp-shade, 0);
+    transition: opacity 0.6s var(--hpp-ease);
+}
+.hpp.hpp--js .hpp-slide[data-side="left"] .hpp-slide__media::before {
+    background: linear-gradient(to right, rgba(10, 30, 42, 0.6), rgba(10, 30, 42, 0.08));
+}
+.hpp.hpp--js .hpp-slide[data-side="right"] .hpp-slide__media::before {
+    background: linear-gradient(to left, rgba(10, 30, 42, 0.6), rgba(10, 30, 42, 0.08));
+}
+.hpp.hpp--js .hpp-slider--dragging .hpp-slide__media::before { transition: none; }
+.hpp.hpp--js .hpp-slide__media::after,
+.hpp.hpp--js .hpp-slide__body { display: none; }
+
+/* Steuerung unter dem Karussell: Pfeil, Punkte, Pfeil, Pause – mittig */
+.hpp .hpp-slider__foot {
     display: flex;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
-    margin-left: auto;
+}
+/* Ohne Skript gibt es nichts zu steuern: die Reihe scrollt von selbst */
+.hpp:not(.hpp--js) .hpp-slider__foot { display: none; }
+.hpp .hpp-slider__dots {
+    display: flex;
+    align-items: center;
+    margin-inline: 4px;
+}
+.hpp .hpp-slider__dot {
+    position: relative;
+    width: 24px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.hpp .hpp-slider__dot::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--hpp-line-outline);
+    transition: background-color var(--hpp-hover), transform var(--hpp-hover);
+}
+.hpp .hpp-slider__dot:hover::before { background: var(--hpp-ink-muted); }
+.hpp .hpp-slider__dot[aria-current="true"]::before {
+    background: var(--hpp-navy);
+    transform: scale(1.25);
 }
 .hpp .hpp-slider__btn {
     display: grid;
     place-items: center;
+    flex: 0 0 48px;
     width: 48px;
     height: 48px;
     padding: 0;
@@ -531,128 +529,71 @@
     border-radius: var(--hpp-radius-md);
     background: var(--hpp-surface);
     color: var(--hpp-navy);
-    font-size: 20px;
-    font-weight: 400;
-    line-height: 1;
+    line-height: 0;
     cursor: pointer;
-    transition: border-color var(--hpp-hover), background-color var(--hpp-hover), color var(--hpp-hover);
+    transition: border-color var(--hpp-hover), background-color var(--hpp-hover), color var(--hpp-hover), transform 0.12s var(--hpp-ease);
 }
 .hpp .hpp-slider__btn:hover {
     border-color: var(--hpp-navy);
     background: var(--hpp-surface-hover);
 }
-.hpp .hpp-slider__btn[aria-disabled="true"],
-.hpp .hpp-slider__btn[aria-disabled="true"]:hover {
-    border-color: var(--hpp-line);
-    background: var(--hpp-surface);
-    color: var(--hpp-ink-hint);
-    cursor: default;
-}
+.hpp .hpp-slider__toggle { margin-left: 8px; }
 
-/* ==========================================================================
-   Vorteile — vier Karten und das Feld „Wir bieten"
-   ========================================================================== */
-.hpp .hpp-about {
-    margin: 0;
-    padding: clamp(64px, 7vw, 96px) 0 0;
-    scroll-margin-top: 96px;
-}
-
-.hpp .hpp-features {
+/* Text des aktiven Schritts, mittig unter der Steuerung */
+.hpp .hpp-band .hpp-slider__detail {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    margin-top: clamp(36px, 4.4vw, 56px);
+    gap: 8px;
+    justify-items: center;
+    width: min(560px, calc(100% - var(--hpp-edge) * 2));
+    min-height: 136px;
+    margin: 24px auto 0;
+    align-content: start;
+    text-align: center;
 }
-.hpp .hpp-feature {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 28px 24px;
-    border: 1px solid var(--hpp-line);
-    border-radius: var(--hpp-radius-xl);
-    background: var(--hpp-surface);
-    box-shadow: var(--hpp-shadow-card);
-}
-/* Häkchen aus zwei Linien in einem Ring */
-.hpp .hpp-feature__check {
-    position: relative;
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--hpp-surface-tint);
-}
-.hpp .hpp-feature__check::after {
-    content: '';
-    position: absolute;
-    top: 7px;
-    left: 10.5px;
-    width: 7px;
-    height: 12px;
-    border: solid var(--hpp-teal);
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-}
-.hpp .hpp-feature p { color: var(--hpp-ink-soft); }
-.hpp .hpp-feature .hpp-feature__contact {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+.hpp .hpp-slider__detail-step {
+    color: var(--hpp-teal);
+    font-size: 14px;
     font-weight: 600;
-    overflow-wrap: anywhere;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
 }
+.hpp .hpp-slider__detail-title {
+    color: var(--hpp-ink);
+    font-size: 24px;
+    line-height: 1.25;
+}
+.hpp .hpp-slider__detail-text {
+    color: var(--hpp-ink-soft);
+    font-size: 16px;
+    line-height: 1.55;
+    text-wrap: balance;
+}
+@keyframes hpp-detail-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+.hpp .hpp-slider__detail.is-fresh { animation: hpp-detail-in 0.4s var(--hpp-ease) backwards; }
 
-/* „Wir bieten" — Marine-Feld mit Häkchenliste */
-.hpp .hpp-offer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    margin-top: 16px;
-    padding: clamp(28px, 4vw, 56px) clamp(24px, 4vw, 56px);
-    border-radius: var(--hpp-radius-xl);
-    background: var(--hpp-navy);
-    color: #ffffff;
+/* Steuerung: weiße Tasten mit feiner Linie */
+.hpp .hpp-band .hpp-toggle,
+.hpp .hpp-band .hpp-slider__btn {
+    border-color: var(--hpp-line-outline);
+    background: #ffffff;
+    color: var(--hpp-navy);
 }
-.hpp .hpp-offer__title {
-    color: #ffffff;
-    font-size: clamp(26px, 1.4vw + 16px, 34px);
-    line-height: 1.22;
+.hpp .hpp-band .hpp-toggle:hover,
+.hpp .hpp-band .hpp-slider__btn:hover {
+    border-color: var(--hpp-navy);
+    background: var(--hpp-surface-hover);
 }
-.hpp .hpp-checklist {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px 32px;
-}
-.hpp .hpp-checklist li {
-    position: relative;
-    padding-left: 34px;
-    color: #ffffff;
-    font-size: 17px;
-    line-height: 1.4;
-}
-/* Häkchen aus zwei Linien in einem Ring */
-.hpp .hpp-checklist li::before {
-    content: '';
-    position: absolute;
-    top: 1px;
-    left: 0;
-    width: 22px;
-    height: 22px;
-    border: 1.5px solid rgba(255, 255, 255, 0.55);
-    border-radius: 50%;
-}
-.hpp .hpp-checklist li::after {
-    content: '';
-    position: absolute;
-    top: 6.5px;
-    left: 8px;
-    width: 6px;
-    height: 10px;
-    border: solid #ffffff;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-}
+.hpp .hpp-band .hpp-toggle:active,
+.hpp .hpp-band .hpp-slider__btn:active { transform: scale(0.96); }
 
 /* ==========================================================================
    FAQ — Überschrift links, Akkordeon rechts
@@ -758,42 +699,20 @@
 /* Handy: der nächste Schritt schaut rechts herein, Fortschritt über die volle Breite */
 @media (max-width: 639px) {
     .hpp { --hpp-inset: 8px; }
-    .hpp .hpp-hero__media,
-    .hpp .hpp-band { border-radius: var(--hpp-radius-lg); }
 
-    .hpp .hpp-slider__track { gap: 12px; }
-    .hpp .hpp-slide { flex-basis: 86%; }
-    .hpp .hpp-slider__foot {
-        flex-wrap: wrap;
-        gap: 16px;
-    }
-    .hpp .hpp-slider__progress {
-        flex: 1 1 100%;
-        max-width: none;
-    }
+    .hpp .hpp-slider__btn { display: none; }
+    .hpp .hpp-slider__foot { gap: 0; }
+    /* Zwölf Punkte und die Pause-Taste müssen in eine Zeile passen */
+    .hpp .hpp-slider__dot { width: 20px; }
     .hpp .hpp-acc__panel { padding-right: 0; }
 }
 
 /* Sehr schmale Handys: Schritt-Karte fast über die ganze Breite */
 @media (max-width: 359px) {
-    .hpp .hpp-slide { flex-basis: 94%; }
-    .hpp .hpp-slide__body { padding: 18px 18px 20px; }
-    .hpp .hpp-feature { padding: 20px; }
-    .hpp .hpp-slider__arrows { gap: 6px; }
-}
-
-@media (min-width: 640px) {
-    .hpp .hpp-checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hpp .hpp-slide__text { font-size: 15px; }
 }
 
 @media (min-width: 992px) {
-    .hpp .hpp-offer {
-        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-        align-items: start;
-        gap: 48px;
-        margin-top: 20px;
-    }
-
     .hpp .hpp-faq__grid {
         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
         align-items: start;
@@ -806,33 +725,6 @@
     }
 }
 
-@media (min-width: 768px) {
-    .hpp .hpp-features { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-@media (min-width: 1100px) {
-    .hpp .hpp-features { gap: 20px; }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    /* Anheben über „translate", damit es sich nicht mit dem Einblenden (transform) beißt */
-    .hpp .hpp-feature,
-    .hpp.hpp--js .hpp-feature[data-hpp-reveal] {
-        transition:
-            opacity 0.6s var(--hpp-ease) calc(var(--hpp-i, 0) * 70ms),
-            transform 0.6s var(--hpp-ease) calc(var(--hpp-i, 0) * 70ms),
-            translate 0.28s var(--hpp-ease),
-            box-shadow 0.28s var(--hpp-ease),
-            border-color 0.28s var(--hpp-ease);
-    }
-    .hpp .hpp-feature:hover {
-        border-color: var(--hpp-line-outline);
-        box-shadow: var(--hpp-shadow-raised);
-        translate: 0 -2px;
-    }
-    .hpp.hpp--js .hpp-slide:hover .hpp-slide__video { opacity: 1; }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .hpp *,
     .hpp *::before,
@@ -842,9 +734,5 @@
         transition-duration: 0.001ms !important;
         transition-delay: 0s !important;
         scroll-behavior: auto !important;
-    }
-    .hpp.hpp--js [data-hpp-reveal] {
-        opacity: 1;
-        transform: none;
     }
 }

@@ -1,0 +1,71 @@
+{
+    "_hinweis": "Nach dem Hochladen in Shopware bei jedem Video unter \"neu\" die Adresse aus der Medienverwaltung eintragen (Rechtsklick auf das Video > URL kopieren). Dann: node shopware/medien-einsetzen.mjs",
+    "videos": [
+        {
+            "datei": "hamburgpapier-produktion-01-aufbereitung.mp4",
+            "kachel": "Schritt 1 · Aufbereitung",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/aufbreitung-rohstoffe-zellstoff-recyclingpapier.mp4",
+            "neu": ""
+        },
+        {
+            "datei": "hamburgpapier-produktion-02-papiermuehle.mp4",
+            "kachel": "Schritt 2 · Papiermühle",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/papierm%C3%BChle-fasersuspension.mp4",
+            "neu": ""
+        },
+        {
+            "datei": "hamburgpapier-produktion-03-trocknung.mp4",
+            "kachel": "Schritt 3 · Trocknung",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/trocknung-trockenzylinder.mp4",
+            "neu": ""
+        },
+        {
+            "datei": "hamburgpapier-produktion-04-geschwindigkeit.mp4",
+            "kachel": "Schritt 4 · Geschwindigkeit",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/geschwindigkeit-trocknung-1200-m-papierbahn.mp4",
+            "neu": ""
+        },
+        {
+            "datei": "hamburgpapier-produktion-05-qualitaetskontrolle.mp4",
+            "kachel": "Schritt 5 · Qualitätskontrolle",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/qualitaetskontrolle-mit-scanner.mp4",
+            "neu": ""
+        },
+        {
+            "datei": "hamburgpapier-produktion-06-mutterrollen.mp4",
+            "kachel": "Schritt 6 · Mutterrollen",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/mutterollen-aufgewickelt-fuer-toilettenpapier.mp4",
+            "neu": ""
+        },
+        {
+            "datei": "hamburgpapier-produktion-07-wickeln-schneiden.mp4",
+            "kachel": "Schritt 7 · Wickeln & Schneiden",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/wicklen-logs-saege-schneiden.mp4",
+            "neu": ""
+        },
+        {
+            "datei": "hamburgpapier-produktion-08-weiterverarbeitung.mp4",
+            "kachel": "Schritt 8 · Weiterverarbeitung",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/weiterverarbeitung-in-verpackungsmaschine.mp4",
+            "neu": ""
+        },
+        {
+            "datei": "hamburgpapier-produktion-09-umverpackung.mp4",
+            "kachel": "Schritt 9 · Umverpackung",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/umverpackung-in-8-er-verpackungen.mp4",
+            "neu": ""
+        },
+        {
+            "datei": "hamburgpapier-produktion-10-palettierung.mp4",
+            "kachel": "Schritt 10 · Palettierung",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/palettierung-transport.mp4",
+            "neu": ""
+        },
+        {
+            "datei": "hamburgpapier-produktion-11-foerderband.mp4",
+            "kachel": "Einblick · Auf dem Förderband",
+            "alt": "https://hamburgpapier-shop-produktion.de/Assents/Papierhantuecher-in-der-Produktion.mp4",
+            "neu": ""
+        }
+    ]
+}

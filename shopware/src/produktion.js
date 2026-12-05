@@ -22,10 +22,7 @@
 
         /* Datensparmodus bzw. langsame Verbindung: weniger Video laden */
         var connection = win.navigator.connection || win.navigator.mozConnection || win.navigator.webkitConnection || {};
-        var saveData = connection.saveData === true;
-        var slowNet = /(^|-)(2g|3g)$/.test(connection.effectiveType || '');
-        var lowData = saveData || slowNet;
-        var isPhone = function () { return !!(win.matchMedia && win.matchMedia('(max-width: 767px)').matches); };
+        var lowData = connection.saveData === true || /(^|-)(2g|3g)$/.test(connection.effectiveType || '');
 
         var q = function (selector, context) { return (context || root).querySelector(selector); };
         var qa = function (selector, context) {
@@ -45,37 +42,11 @@
             var promise = video.play();
             if (promise && typeof promise.catch === 'function') { promise.catch(noop); }
         };
-        var pad = function (number) { return (number < 10 ? '0' : '') + number; };
 
         root.classList.add('hpp--js');
 
-        /* Kleine Animation eines Zahlenwerts (für das Einrasten des Karussells) */
-        var tween = function (from, to, duration, onUpdate, onDone) {
-            var start = win.performance.now();
-            var handle = 0;
-            var dead = false;
-            var step = function () {
-                if (dead) { return; }
-                var t = duration > 0 ? Math.min(1, (win.performance.now() - start) / duration) : 1;
-                var eased = 1 - Math.pow(1 - t, 3);
-                onUpdate(from + (to - from) * eased);
-                if (t < 1) {
-                    handle = raf(step);
-                } else if (onDone) {
-                    onDone();
-                }
-            };
-            handle = raf(step);
-            return {
-                kill: function () {
-                    dead = true;
-                    if (handle) { win.cancelAnimationFrame(handle); }
-                }
-            };
-        };
-
         /* ------------------------------------------------------------------
-           Shop-Rahmen: mitlaufender Header und Abstand zum Seitenanfang
+           Shop-Rahmen: mitlaufender Header
            ------------------------------------------------------------------ */
         var shopHeader = document.querySelector('header.header-main');
         var topOffset = -1;
@@ -102,16 +73,6 @@
             }
             return value;
         };
-        /* Damit Video und Titelfeld zusammen den ersten Bildschirm füllen: Abstand des
-           Blocks zum Seitenanfang und Höhe des Titelfelds (plus Ränder) an das CSS melden. */
-        var heroPanel = q('.hpp-hero__panel');
-        var measurePageTop = function () {
-            var top = root.getBoundingClientRect().top + (win.pageYOffset || 0);
-            var value = top > 0 && top < win.innerHeight * 0.6 ? Math.round(top) : 0;
-            root.style.setProperty('--hpp-page-top', value + 'px');
-            if (heroPanel) { root.style.setProperty('--hpp-hero-rest', (heroPanel.offsetHeight + 32) + 'px'); }
-        };
-
         /* „overflow: hidden" an einer Hülle macht position: sticky wirkungslos.
            „clip" schneidet genauso ab, lässt das Mitlaufen aber zu. */
         safe('sticky', function () {
@@ -126,94 +87,11 @@
         });
 
         /* ------------------------------------------------------------------
-           Hero-Video
-           ------------------------------------------------------------------ */
-        safe('hero', function () {
-            var hero = q('.hpp-hero');
-            var video = q('.hpp-hero__video');
-            var poster = q('.hpp-hero__poster');
-            var toggle = q('.hpp-hero__toggle');
-            if (!hero || !video) { return; }
-
-            var showVideo = function () { root.classList.add('hpp--video'); };
-            var split = function (value) {
-                return (value || '').split('|')
-                    .map(function (source) { return source.trim(); })
-                    .filter(Boolean);
-            };
-            var all = split(video.getAttribute('data-hpp-videos'));
-            var light = split(video.getAttribute('data-hpp-videos-light'));
-            var posters = poster ? split(poster.getAttribute('data-hpp-posters')) : [];
-            /* Am Handy und bei langsamer Verbindung nur die kleinen Videos */
-            var list = light.length && (slowNet || isPhone()) ? light : all;
-            if (!list.length) { return; }
-
-            /* Das unscharfe Vorschaubild steht sofort, bis das Video Bilder liefert */
-            var showPoster = function (source) {
-                var index = all.indexOf(source);
-                var image = posters[index >= 0 ? index : 0];
-                if (poster && image) { poster.style.backgroundImage = 'url("' + image + '")'; }
-            };
-
-            /* Im Datensparmodus bleibt es beim Vorschaubild */
-            if (saveData) { showPoster(list[0]); return; }
-
-            /* Bei jedem Besuch eines der hinterlegten Videos, nie zweimal dasselbe.
-               Es wird nur dieses eine geladen. */
-            var last = '';
-            try { last = win.localStorage.getItem('hpp-hero-video-last') || ''; } catch (error) { last = ''; }
-            var candidates = list.length > 1 && last
-                ? list.filter(function (source) { return source !== last; })
-                : list;
-            if (!candidates.length) { candidates = list; }
-            var pick = candidates[Math.floor(Math.random() * candidates.length)];
-            try { win.localStorage.setItem('hpp-hero-video-last', pick); } catch (error) { /* Speicher gesperrt */ }
-            showPoster(pick);
-
-            video.muted = true;
-            video.setAttribute('playsinline', '');
-            video.setAttribute('webkit-playsinline', '');
-            /* Erst einblenden, wenn wirklich ein Bild da ist */
-            video.addEventListener('loadeddata', showVideo, { once: true });
-            win.setTimeout(function () {
-                if (video.readyState >= 2) { showVideo(); }
-            }, 4000);
-            video.preload = reduced ? 'metadata' : 'auto';
-            video.src = pick;
-
-            /* Abspielen nur, wenn das Video zu sehen ist und nicht angehalten wurde.
-               Bei „Bewegung reduzieren" startet es erst auf Wunsch. */
-            var paused = reduced;
-            var visible = true;
-            var sync = function () {
-                if (paused || !visible) {
-                    video.pause();
-                } else {
-                    play(video);
-                }
-                if (toggle) {
-                    toggle.setAttribute('data-state', paused ? 'paused' : 'playing');
-                    toggle.setAttribute('aria-label', paused ? 'Video abspielen' : 'Video anhalten');
-                }
-            };
-            if (toggle) {
-                toggle.hidden = false;
-                toggle.addEventListener('click', function () {
-                    paused = !paused;
-                    sync();
-                });
-            }
-            if (hasIO) {
-                new win.IntersectionObserver(function (entries) {
-                    visible = entries[entries.length - 1].isIntersecting;
-                    sync();
-                }).observe(hero);
-            }
-            sync();
-        });
-
-        /* ------------------------------------------------------------------
-           Schritt-Karussell
+           Schritt-Karussell (Coverflow)
+           Der aktive Schritt steht flach in der Mitte, die Nachbarn sind nach
+           hinten gekippt und rücken in die Tiefe. Endlos im Kreis. Das Skript
+           berechnet je Kachel Verschiebung, Tiefe und Drehung und gibt sie als
+           CSS-Variablen weiter; bewegt werden nur transform und opacity.
            ------------------------------------------------------------------ */
         safe('slider', function () {
             var slider = q('#hpp-process-slider');
@@ -221,23 +99,53 @@
             var viewport = q('.hpp-slider__viewport', slider);
             var track = q('.hpp-slider__track', slider);
             var slides = qa('.hpp-slide', slider);
-            var fill = q('.hpp-slider__progress-fill', slider);
-            var current = q('.hpp-slider__current', slider);
+            var dotsHost = q('.hpp-slider__dots', slider);
             var status = q('.hpp-slider__status', slider);
             var toggle = q('.hpp-slider__toggle', slider);
             var buttons = qa('.hpp-slider__btn', slider);
+            var detail = q('.hpp-slider__detail', slider);
+            var detailStep = detail ? q('.hpp-slider__detail-step', detail) : null;
+            var detailTitle = detail ? q('.hpp-slider__detail-title', detail) : null;
+            var detailText = detail ? q('.hpp-slider__detail-text', detail) : null;
             if (!viewport || !track || !slides.length) { return; }
+
+            /* Kennwerte des Coverflow-Effekts */
+            var ROTATE = 40;      /* Drehung der Nachbarn in Grad */
+            var DEPTH = 100;      /* Tiefe je Schritt Abstand in px */
+            var FIRST = 0.8;      /* Abstand des ersten Nachbarn, in Kachelbreiten */
+            var NEXT = 0.5;       /* Abstand jedes weiteren Nachbarn */
+            var VISIBLE = 3;      /* so viele Nachbarn je Seite sind zu sehen */
 
             var total = slides.length;
             var videos = slides.map(function (slide) { return q('.hpp-slide__video', slide); });
             var labels = [];
+            /* Zeile über dem Titel: „Schritt 3 von 10" oder das Wort aus der Kachel, z. B. „Einblick" */
+            var kickers = [];
+            var dots = [];
             var active = 0;
+            /* Position als Kommazahl: ganze Zahl = ein Schritt steht mittig. Läuft endlos weiter. */
+            var position = 0;
+            var slideWidth = 400;
+            /* Einstieg beim Laden: 0 = alle Kacheln liegen klein in der Mitte übereinander,
+               1 = aufgefächert. Dazwischen blendet das CSS über. */
+            var spread = 1;
+            var detailShown = false;
             var inView = !hasIO;
             var armed = false;
             /* Bei „Bewegung reduzieren" laufen die Videos erst auf Wunsch */
             var paused = reduced;
             var announce = false;
             var canPlay = function () { return inView && !paused; };
+            var mod = function (value) { return ((value % total) + total) % total; };
+            /* Kürzester Weg im Kreis von der aktuellen Position zu einem Schritt */
+            var wrap = function (value) { return value - total * Math.round(value / total); };
+
+            var stepNames = slides.map(function (slide) {
+                var step = q('.hpp-slide__step', slide);
+                return step && step.textContent ? step.textContent.trim() : '';
+            });
+            var isStep = function (name) { return /^Schritt [0-9]+$/.test(name); };
+            var stepCount = stepNames.filter(isStep).length;
 
             slides.forEach(function (slide, index) {
                 var title = q('.hpp-slide__title', slide);
@@ -245,19 +153,21 @@
                 var label = title && title.textContent
                     ? title.textContent.replace(/\u00AD/g, '').trim()
                     : 'Prozessschritt ' + (index + 1);
+                var kicker = isStep(stepNames[index])
+                    ? stepNames[index] + ' von ' + stepCount
+                    : (stepNames[index] || 'Einblick');
                 labels.push(label);
-                /* Nur der aktive Schritt liegt in der Tab-Reihenfolge */
-                slide.setAttribute('tabindex', index === 0 ? '0' : '-1');
+                kickers.push(kicker);
                 slide.setAttribute('role', 'group');
                 slide.setAttribute('aria-roledescription', 'slide');
-                slide.setAttribute('aria-label', 'Schritt ' + (index + 1) + ' von ' + total + ': ' + label);
+                slide.setAttribute('aria-label', kicker + ': ' + label);
                 if (videos[index]) {
                     videos[index].setAttribute('aria-label', label);
                     videos[index].setAttribute('title', label);
                 }
             });
 
-            /* --- Videos: erst laden, wenn das Karussell in die Nähe kommt --- */
+            /* --- Videos --- */
             /* Stufe 1 = Eckdaten und erstes Bild, Stufe 2 = vorpuffern */
             var loadVideo = function (index, level) {
                 var video = videos[index];
@@ -269,7 +179,7 @@
                 /* Neu laden nur beim ersten Mal, sonst verschwände das sichtbare Standbild kurz */
                 if (have === 0) { video.load(); }
             };
-            /* Manche Videos beginnen dunkel: ein Stück vorspulen, damit ein Bild zu sehen ist */
+            /* Damit ein Nachbar ein Bild zeigt: ein Stück vorspulen (manche Videos beginnen dunkel) */
             var primeFrame = function (video) {
                 if (!video || video.getAttribute('data-hpp-primed') === '1') { return; }
                 var prime = function () {
@@ -287,13 +197,6 @@
                     video.addEventListener('loadedmetadata', prime, { once: true });
                 }
             };
-            /* Aktiven Schritt vorpuffern, dazu den nächsten (am Desktop auch den vorherigen) */
-            var warmNeighbours = function (index) {
-                loadVideo(index, 2);
-                if (lowData) { return; }
-                loadVideo(index + 1, 2);
-                if (!isPhone()) { loadVideo(index - 1, 2); }
-            };
             var restart = function (video) {
                 if (video.readyState > 0) {
                     try { video.currentTime = 0; } catch (error) { /* Sprung nicht möglich */ }
@@ -303,47 +206,86 @@
                     }, { once: true });
                 }
             };
-            var lazyObserver = hasIO
-                ? new win.IntersectionObserver(function (entries) {
-                    entries.forEach(function (entry) {
-                        if (!entry.isIntersecting) { return; }
-                        var index = videos.indexOf(entry.target);
-                        loadVideo(index, 1);
-                        if (entry.target.getAttribute('data-hpp-prime') === 'true') { primeFrame(entry.target); }
-                        lazyObserver.unobserve(entry.target);
-                    });
-                }, { root: null, rootMargin: '200px 0px', threshold: 0.2 })
-                : null;
+            /* Sichtbare Nachbarn brauchen ein Standbild; der aktive Schritt und
+               seine direkten Nachbarn werden vorgepuffert */
+            var warm = function () {
+                if (!armed) { return; }
+                slides.forEach(function (slide, index) {
+                    var distance = Math.abs(wrap(index - active));
+                    if (distance > VISIBLE || !videos[index]) { return; }
+                    /* Große Dateien werden als Nachbar nicht vorgepuffert, nur als aktiver Schritt */
+                    var heavy = videos[index].getAttribute('data-hpp-heavy') === 'true';
+                    loadVideo(index, distance === 0 || (distance === 1 && !lowData && !heavy) ? 2 : 1);
+                    if (distance > 0) { primeFrame(videos[index]); }
+                });
+            };
             var armVideos = function () {
                 if (armed) { return; }
                 armed = true;
-                warmNeighbours(active);
-                videos.forEach(function (video, index) {
+                videos.forEach(function (video) {
                     if (!video) { return; }
                     video.muted = true;
                     video.setAttribute('playsinline', '');
                     video.setAttribute('webkit-playsinline', '');
-                    if (lazyObserver && index !== 0) {
-                        lazyObserver.observe(video);
-                    } else {
-                        loadVideo(index, 1);
-                        if (video.getAttribute('data-hpp-prime') === 'true') { primeFrame(video); }
-                    }
                 });
+                warm();
                 if (canPlay() && videos[active]) { play(videos[active]); }
             };
 
+            /* --- Anordnung --- */
+            var measure = function () {
+                var stageWidth = viewport.clientWidth;
+                if (!stageWidth) { return; }
+                slideWidth = Math.round(clamp(stageWidth * 0.34, 240, 480));
+                var slideHeight = Math.round(slideWidth * 0.75);
+                track.style.setProperty('--hpp-slide-w', slideWidth + 'px');
+                track.style.setProperty('--hpp-slide-h', slideHeight + 'px');
+                /* Etwas Luft oben und unten: gekippte Kacheln wirken am vorderen Rand höher */
+                viewport.style.setProperty('--hpp-stage-h', (slideHeight + 56) + 'px');
+            };
+            var render = function () {
+                slides.forEach(function (slide, index) {
+                    var offset = wrap(index - position);
+                    var distance = Math.abs(offset);
+                    var side = offset < 0 ? -1 : 1;
+                    var near = Math.min(distance, 1);
+                    var shift = side * (near * FIRST + Math.max(0, distance - 1) * NEXT) * slideWidth * spread;
+                    /* Zusammengeschoben ist nur die mittlere Kachel zu sehen */
+                    var visible = distance < 0.5 ? 1 : clamp(VISIBLE + 0.5 - distance, 0, 1) * spread;
+                    slide.style.setProperty('--hpp-x', shift.toFixed(1) + 'px');
+                    slide.style.setProperty('--hpp-z', (-DEPTH * distance * spread).toFixed(1) + 'px');
+                    slide.style.setProperty('--hpp-ry', (-ROTATE * side * near * spread).toFixed(2) + 'deg');
+                    slide.style.setProperty('--hpp-shade', (near * spread).toFixed(3));
+                    slide.style.setProperty('--hpp-o', visible.toFixed(3));
+                    slide.style.zIndex = String(100 - Math.round(distance * 10));
+                    slide.setAttribute('data-side', offset < 0 ? 'left' : 'right');
+                    slide.setAttribute('data-offset', distance > VISIBLE + 0.5 ? 'far' : String(Math.round(distance)));
+                });
+            };
+
             /* --- Aktiver Schritt --- */
+            var updateDetail = function () {
+                if (!detail) { return; }
+                var slide = slides[active];
+                var title = q('.hpp-slide__title', slide);
+                var text = q('.hpp-slide__text', slide);
+                if (detailStep) { detailStep.textContent = kickers[active]; }
+                if (detailTitle) { detailTitle.textContent = title ? title.textContent : labels[active]; }
+                if (detailText) { detailText.textContent = text ? text.textContent : ''; }
+                detail.hidden = false;
+                /* Kurzes Einblenden bei jedem Wechsel, nicht beim ersten Befüllen */
+                if (!detailShown) { detailShown = true; return; }
+                detail.classList.remove('is-fresh');
+                void detail.offsetWidth;
+                detail.classList.add('is-fresh');
+            };
             var updateControls = function () {
-                if (current) { current.textContent = pad(active + 1); }
-                buttons.forEach(function (button) {
-                    var isNext = button.getAttribute('data-dir') === 'next';
-                    var atEnd = isNext ? active >= total - 1 : active <= 0;
-                    button.setAttribute('aria-disabled', atEnd ? 'true' : 'false');
+                dots.forEach(function (dot, index) {
+                    dot.setAttribute('aria-current', index === active ? 'true' : 'false');
                 });
                 /* Für Screenreader ansagen, sobald der Nutzer selbst geblättert hat */
                 if (status && announce) {
-                    status.textContent = 'Schritt ' + (active + 1) + ' von ' + total + ': ' + labels[active];
+                    status.textContent = kickers[active] + ': ' + labels[active];
                 }
             };
             var syncToggle = function () {
@@ -351,146 +293,110 @@
                 toggle.setAttribute('data-state', paused ? 'paused' : 'playing');
                 toggle.setAttribute('aria-label', paused ? 'Videos abspielen' : 'Videos anhalten');
             };
-            var setActive = function (index, force) {
-                var next = clamp(index, 0, total - 1);
-                if (!force && next === active && slides[next].getAttribute('data-active') === 'true') { return; }
+            /* Nach jeder Bewegung: aktiven Schritt aus der Position ableiten */
+            var settle = function (force) {
+                var next = mod(Math.round(position));
+                var changed = next !== active || force;
                 active = next;
-                slides.forEach(function (slide, slideIndex) {
-                    var isActive = slideIndex === active;
-                    var video = videos[slideIndex];
+                slides.forEach(function (slide, index) {
+                    var isActive = index === active;
+                    var video = videos[index];
                     slide.setAttribute('data-active', isActive ? 'true' : 'false');
+                    /* Nur der aktive Schritt liegt in der Tab-Reihenfolge */
                     slide.setAttribute('tabindex', isActive ? '0' : '-1');
                     if (!video) { return; }
                     if (!isActive) {
                         video.pause();
-                    } else if (armed) {
-                        warmNeighbours(active);
+                    } else if (armed && changed) {
                         restart(video);
                         if (canPlay()) { play(video); }
                     }
                 });
-                /* Lag der Fokus auf einer Karte, wandert er zum aktiven Schritt mit */
+                if (!changed) { return; }
+                warm();
+                updateDetail();
+                /* Lag der Fokus auf einer Kachel, wandert er zum aktiven Schritt mit */
                 var focused = document.activeElement;
                 if (focused && focused !== slides[active] && slides.indexOf(focused) >= 0) {
                     try { slides[active].focus({ preventScroll: true }); } catch (error) { slides[active].focus(); }
                 }
                 updateControls();
             };
-
-            /* --- Position --- */
-            var position = 0;
-            var positions = [];
-            var dirty = true;
-            var snap = null;
-
-            var computePositions = function () {
-                var base = slides[0].offsetLeft;
-                positions = slides.map(function (slide) { return slide.offsetLeft - base; });
-                dirty = false;
+            var moveBy = function (steps, userAction) {
+                if (userAction) { announce = true; }
+                position = Math.round(position) + steps;
+                render();
+                settle(false);
             };
-            var maxOffset = function () { return positions.length ? positions[positions.length - 1] : 0; };
-            var nearestIndex = function () {
-                var best = 0;
-                var distance = Infinity;
-                positions.forEach(function (value, index) {
-                    var gap = Math.abs(position - value);
-                    if (gap < distance) { distance = gap; best = index; }
+            var goTo = function (index, userAction) {
+                moveBy(wrap(index - Math.round(position)), userAction);
+            };
+
+            /* --- Punkte --- */
+            if (dotsHost) {
+                slides.forEach(function (slide, index) {
+                    var dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'hpp-slider__dot';
+                    dot.setAttribute('aria-label', kickers[index] + ': ' + labels[index]);
+                    dot.addEventListener('click', function () { goTo(index, true); });
+                    dotsHost.appendChild(dot);
+                    dots.push(dot);
                 });
-                return best;
-            };
-            /* Nächster Schritt in Ziehrichtung, ausgehend von der Loslass-Position */
-            var indexInDirection = function (direction) {
-                var index;
-                if (direction > 0) {
-                    for (index = 0; index < total; index += 1) {
-                        if (positions[index] >= position - 1) { return index; }
-                    }
-                    return total - 1;
-                }
-                for (index = total - 1; index >= 0; index -= 1) {
-                    if (positions[index] <= position + 1) { return index; }
-                }
-                return 0;
-            };
-            var render = function (value) {
-                var max = maxOffset();
-                position = clamp(value, 0, max);
-                track.style.transform = 'translate3d(' + (-position) + 'px, 0, 0)';
-                var index = nearestIndex();
-                if (index !== active) { setActive(index, false); }
-                if (fill) { fill.style.width = (max > 0 ? (position / max) * 100 : 0).toFixed(2) + '%'; }
-            };
-            var snapTo = function (index, force) {
-                announce = true;
-                if (dirty || !positions.length) { computePositions(); }
-                var target = clamp(index, 0, total - 1);
-                var to = clamp(positions[target] || 0, 0, maxOffset());
-                if (snap) { snap.kill(); }
-                snap = tween(position, to, reduced ? 0 : 350, render, function () {
-                    snap = null;
-                    setActive(target, force);
-                });
-            };
+            }
 
-            /* --- Ziehen / Tippen --- */
+            /* --- Ziehen / Wischen / Tippen --- */
             var dragging = false;
             var startX = 0;
             var startPosition = 0;
             var delta = 0;
-            var moved = false;
             var downSlide = null;
-            var pendingPosition = 0;
             var renderQueued = false;
-
-            var queueRender = function (value) {
-                pendingPosition = value;
-                if (renderQueued) { return; }
-                renderQueued = true;
-                raf(function () {
-                    renderQueued = false;
-                    if (dragging) { render(pendingPosition); }
-                });
-            };
             var endDrag = function (event, cancelled) {
                 if (!dragging) { return; }
                 dragging = false;
                 slider.classList.remove('hpp-slider--dragging');
                 try { viewport.releasePointerCapture(event.pointerId); } catch (error) { /* nicht gefangen */ }
-                render(startPosition + delta);
-
                 var distance = delta;
-                var clicked = !moved && downSlide ? slides.indexOf(downSlide) : -1;
+                var clicked = Math.abs(distance) <= 6 && downSlide ? slides.indexOf(downSlide) : -1;
                 downSlide = null;
-                moved = false;
                 delta = 0;
-
-                if (cancelled) { snapTo(nearestIndex(), false); return; }
-                if (Math.abs(distance) > 24) { snapTo(indexInDirection(distance > 0 ? 1 : -1), true); return; }
-                if (clicked >= 0) {
-                    snapTo(clicked, true);
+                if (cancelled) {
+                    position = startPosition;
+                } else if (clicked >= 0) {
+                    position = startPosition;
+                    if (clicked !== active) { announce = true; position += wrap(clicked - startPosition); }
                 } else {
-                    snapTo(nearestIndex(), false);
+                    var target = Math.round(position);
+                    /* Kurzer Wisch, der nicht bis zur Hälfte reicht: trotzdem einen Schritt weiter */
+                    if (target === startPosition && Math.abs(distance) > 40) { target += distance < 0 ? 1 : -1; }
+                    if (target !== startPosition) { announce = true; }
+                    position = target;
                 }
+                render();
+                settle(false);
             };
-
             viewport.addEventListener('pointerdown', function (event) {
                 if (event.pointerType === 'mouse' && event.button !== 0) { return; }
-                if (snap) { snap.kill(); snap = null; }
-                if (dirty || !positions.length) { computePositions(); }
                 dragging = true;
                 startX = event.clientX;
+                position = Math.round(position);
                 startPosition = position;
                 delta = 0;
-                moved = false;
                 downSlide = event.target && event.target.closest ? event.target.closest('.hpp-slide') : null;
                 slider.classList.add('hpp-slider--dragging');
                 try { viewport.setPointerCapture(event.pointerId); } catch (error) { /* nicht unterstützt */ }
             });
             win.addEventListener('pointermove', function (event) {
                 if (!dragging) { return; }
-                delta = startX - event.clientX;
-                if (Math.abs(delta) > 3) { moved = true; }
-                queueRender(startPosition + delta);
+                delta = event.clientX - startX;
+                position = startPosition - delta / (slideWidth * FIRST);
+                if (renderQueued) { return; }
+                renderQueued = true;
+                raf(function () {
+                    renderQueued = false;
+                    if (dragging) { render(); }
+                });
             });
             win.addEventListener('pointerup', function (event) { endDrag(event, false); });
             win.addEventListener('pointercancel', function (event) { endDrag(event, true); });
@@ -499,8 +405,7 @@
             /* --- Pfeile + Tastatur --- */
             buttons.forEach(function (button) {
                 button.addEventListener('click', function () {
-                    var direction = button.getAttribute('data-dir') === 'next' ? 1 : -1;
-                    snapTo(nearestIndex() + direction, true);
+                    moveBy(button.getAttribute('data-dir') === 'next' ? 1 : -1, true);
                 });
             });
             if (toggle) {
@@ -517,37 +422,33 @@
             }
             slider.addEventListener('keydown', function (event) {
                 var key = event.key;
-                var index = nearestIndex();
-                if (key === 'ArrowRight' || key === 'PageDown') { event.preventDefault(); snapTo(index + 1, false); }
-                if (key === 'ArrowLeft' || key === 'PageUp') { event.preventDefault(); snapTo(index - 1, false); }
-                if (key === 'Home') { event.preventDefault(); snapTo(0, false); }
-                if (key === 'End') { event.preventDefault(); snapTo(total - 1, false); }
+                if (key === 'ArrowRight' || key === 'PageDown') { event.preventDefault(); moveBy(1, true); }
+                if (key === 'ArrowLeft' || key === 'PageUp') { event.preventDefault(); moveBy(-1, true); }
+                if (key === 'Home') { event.preventDefault(); goTo(0, true); }
+                if (key === 'End') { event.preventDefault(); goTo(total - 1, true); }
             });
             slides.forEach(function (slide, index) {
                 slide.addEventListener('keydown', function (event) {
                     if (event.key !== 'Enter' && event.key !== ' ') { return; }
                     event.preventDefault();
-                    snapTo(index, false);
+                    goTo(index, true);
                 });
             });
 
-            /* --- Größe ändert sich: Positionen neu vermessen --- */
-            var refreshQueued = false;
-            var refresh = function () {
-                dirty = true;
-                if (refreshQueued) { return; }
-                refreshQueued = true;
+            /* --- Größe ändert sich: neu vermessen --- */
+            var layoutQueued = false;
+            var relayout = function () {
+                if (layoutQueued) { return; }
+                layoutQueued = true;
                 raf(function () {
-                    refreshQueued = false;
-                    if (dragging || snap) { return; }
-                    computePositions();
-                    render(positions[active] || 0);
+                    layoutQueued = false;
+                    measure();
+                    render();
                 });
             };
-            win.addEventListener('resize', refresh);
-            win.addEventListener('load', refresh);
+            win.addEventListener('resize', relayout);
             if ('ResizeObserver' in win) {
-                new win.ResizeObserver(refresh).observe(viewport);
+                new win.ResizeObserver(relayout).observe(viewport);
             }
 
             /* --- Sichtbarkeit: Videos nur abspielen, wenn das Karussell zu sehen ist --- */
@@ -569,34 +470,90 @@
                 nearObserver.observe(slider);
             }
 
-            computePositions();
-            render(0);
-            setActive(0, true);
+            /* --- Einstieg beim Laden: Ladeanzeige, dann zieht sich das Karussell auf ---
+               Zuerst liegt nur die mittlere Kachel klein in der Bühnenmitte, darunter zählt
+               die Ladeanzeige hoch, bis das erste Video ein Bild liefert. Dann wächst die
+               Kachel auf volle Größe und die Nachbarn fächern sich auf. Läuft einmal;
+               bei „Bewegung reduzieren" steht sofort der Endzustand. */
+            var runIntro = function () {
+                var loader = document.createElement('div');
+                loader.className = 'hpp-slider__loader';
+                loader.setAttribute('aria-hidden', 'true');
+                var bar = document.createElement('span');
+                bar.className = 'hpp-slider__loader-bar';
+                var count = document.createElement('span');
+                count.className = 'hpp-slider__loader-count';
+                count.textContent = '0 %';
+                loader.appendChild(bar);
+                loader.appendChild(count);
+                viewport.appendChild(loader);
+
+                var started = win.performance.now();
+                var shown = 0;
+                var opened = false;
+                var open = function () {
+                    if (opened) { return; }
+                    opened = true;
+                    loader.style.setProperty('--hpp-load', '1');
+                    count.textContent = '100 %';
+                    /* Nachbarn folgen der Mitte mit kleinem Versatz, die nahen zuerst */
+                    slides.forEach(function (slide, index) {
+                        var distance = Math.abs(wrap(index - active));
+                        slide.style.setProperty('--hpp-delay', (Math.min(distance, VISIBLE) * 70) + 'ms');
+                    });
+                    slider.classList.remove('hpp-slider--still');
+                    slider.classList.remove('hpp-slider--intro');
+                    slider.classList.add('hpp-slider--opening');
+                    spread = 1;
+                    track.style.setProperty('--hpp-s', '1');
+                    render();
+                    win.setTimeout(function () {
+                        slider.classList.remove('hpp-slider--opening');
+                        slides.forEach(function (slide) { slide.style.removeProperty('--hpp-delay'); });
+                        if (loader.parentNode) { loader.parentNode.removeChild(loader); }
+                    }, 1900);
+                };
+                var firstFrame = function () { return !videos[active] || videos[active].readyState >= 2; };
+                var tick = function () {
+                    if (opened) { return; }
+                    var elapsed = win.performance.now() - started;
+                    /* Mindestens 0,9 s zeigen; ohne Videobild spätestens nach 2,6 s weiter */
+                    var finish = (firstFrame() && elapsed >= 900) || elapsed >= 2600;
+                    var goal = finish ? 1 : Math.min(0.9, elapsed / 1000);
+                    shown += (goal - shown) * (finish ? 0.24 : 0.12);
+                    if (finish && shown > 0.985) {
+                        win.setTimeout(open, 160);
+                        loader.style.setProperty('--hpp-load', '1');
+                        count.textContent = '100 %';
+                        return;
+                    }
+                    loader.style.setProperty('--hpp-load', shown.toFixed(3));
+                    count.textContent = Math.round(shown * 100) + ' %';
+                    raf(tick);
+                };
+                armVideos();
+                raf(tick);
+                /* Sicherheitsnetz, falls der Animations-Takt steht (Fenster im Hintergrund) */
+                win.setTimeout(open, 4200);
+            };
+
+            /* Erste Anordnung ohne Übergang, damit beim Laden nichts umherfliegt */
+            slider.classList.add('hpp-slider--still');
+            if (!reduced) {
+                spread = 0;
+                slider.classList.add('hpp-slider--intro');
+                track.style.setProperty('--hpp-s', '0.42');
+            }
+            measure();
+            render();
+            settle(true);
             syncToggle();
+            if (reduced) {
+                raf(function () { raf(function () { slider.classList.remove('hpp-slider--still'); }); });
+            } else {
+                runIntro();
+            }
             if (!hasIO) { armVideos(); }
-        });
-
-        /* ------------------------------------------------------------------
-           Sanftes Einblenden beim Scrollen
-           ------------------------------------------------------------------ */
-        safe('reveal', function () {
-            var targets = qa('[data-hpp-reveal]');
-            if (!targets.length) { return; }
-            var show = function (target) { target.classList.add('is-in'); };
-            if (reduced || !hasIO) { targets.forEach(show); return; }
-
-            var observer = new win.IntersectionObserver(function (entries, self) {
-                entries.forEach(function (entry) {
-                    if (!entry.isIntersecting) { return; }
-                    show(entry.target);
-                    self.unobserve(entry.target);
-                });
-            }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-            targets.forEach(function (target) { observer.observe(target); });
-            /* Sicherheitsnetz: nichts bleibt dauerhaft unsichtbar */
-            win.addEventListener('load', function () {
-                win.setTimeout(function () { targets.forEach(show); }, 6000);
-            });
         });
 
         /* ------------------------------------------------------------------
@@ -669,16 +626,9 @@
                 measureTop();
             });
         };
-        var onResize = function () {
-            measurePageTop();
-            measureTop();
-        };
         win.addEventListener('scroll', onScroll, { passive: true });
-        win.addEventListener('resize', onResize);
-        win.addEventListener('load', onResize);
-        /* Mit geladener Schrift kann das Titelfeld eine andere Höhe haben */
-        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(onResize); }
-        measurePageTop();
+        win.addEventListener('resize', measureTop);
+        win.addEventListener('load', measureTop);
         measureTop();
     };
 

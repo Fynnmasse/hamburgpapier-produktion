@@ -12,44 +12,16 @@
 
         Start:  node shopware/vorschau-server.mjs
         Dann:   http://localhost:8765/shopware/vorschau.html
-        Zusätze: ?sticky=1  Header läuft auch am Desktop mit
+        Zusätze: ?remote=1  Videos von der alten Adresse laden statt aus Assents/
                  ?stub=1    für automatische Tests (ersetzt Animations-Takt und Sichtbarkeits-Beobachter)
 
         Die Adresse des Theme-CSS ändert sich, wenn das Theme im Shop neu
         kompiliert wird. Wirkt die Vorschau unformatiert: im Shop den Quelltext
         öffnen, nach „all.css" suchen und die Adresse unten ersetzen.
     -->
-    <link rel="stylesheet" href="https://www.hamburgpapier-shop.de/theme/5178f013b047ec54ae37034556ad3858/css/all.css?1793975859">
-    <style>
-        .vorschau-header {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 185px;
-            border-bottom: 1px solid #e3e6e9;
-            background: #ffffff;
-            color: #6b7885;
-            font: 600 14px/1.4 "Open Sans", sans-serif;
-        }
-        .vorschau-footer {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 480px;
-            background: #0a2d47;
-            color: #ffffff;
-            font: 600 14px/1.4 "Open Sans", sans-serif;
-        }
-        @media (max-width: 991px) {
-            .vorschau-header { position: sticky; top: 0; z-index: 1020; height: 60px; }
-        }
-        .vorschau-sticky .vorschau-header { position: sticky; top: 0; z-index: 1020; height: 60px; }
-    </style>
+    <link rel="stylesheet" href="https://www.hamburgpapier-shop.de/theme/ab8e6be2902f6c19f4234882fdcccaf0/css/all.css?1796130218">
 </head>
 <body class="is-ctl-navigation themeware twt-modern twt-header-type-1 twt-full-width-boxed twt-is-cms-landingpage twt-cms-styling">
-    <header class="header-main vorschau-header">Shop-Header (Platzhalter)</header>
-
     <main class="content-main" id="content-main">
         <div class="container-main">
             <div class="cms-page">
@@ -74,12 +46,9 @@
         </div>
     </main>
 
-    <footer class="vorschau-footer">Shop-Footer (Platzhalter)</footer>
-
     <script>
         (function () {
             var params = new URLSearchParams(location.search);
-            if (params.get('sticky') === '1') { document.body.classList.add('vorschau-sticky'); }
 
             if (params.get('reduced') === '1') {
                 /* Test: so tun, als hätte der Besucher „Bewegung reduzieren" eingestellt (nur für das Skript) */
@@ -147,15 +116,7 @@
                 out.outside = outside.slice(0, 8);
                 out.clipped = clipped.slice(0, 8);
 
-                var hero = rect('.hpp-hero');
-                out.hero = {
-                    h: Math.round(hero.height),
-                    fold: Math.round(hero.bottom + window.pageYOffset - vh),
-                    videoH: Math.round(rect('.hpp-hero__media').height),
-                    title: px('.hpp-hero__title', 'fontSize') + 'px/' + lines('.hpp-hero__title') + 'Z',
-                    lead: lines('.hpp-hero__lead') + 'Z'
-                };
-                out.intro = { w: Math.round(rect('.hpp-intro').width), h2: px('.hpp-band__title', 'fontSize') + 'px/' + lines('.hpp-band__title') + 'Z' };
+                out.intro = { h1: px('.hpp-band__title', 'fontSize') + 'px/' + lines('.hpp-band__title') + 'Z' };
 
                 var slide = rect('.hpp-slide');
                 var viewport = rect('.hpp-slider__viewport');
@@ -166,9 +127,8 @@
                     firstLeft: Math.round(slide.left),
                     containerLeft: Math.round(rect('.hpp-band__title').left),
                     visible: Math.round((viewport.width / (slide.width + 20)) * 10) / 10,
-                    count: root.querySelector('.hpp-slider__count').textContent.trim()
+                    count: root.querySelectorAll('.hpp-slider__dot').length
                 };
-                out.about = { cols: perRow('.hpp-feature'), featureW: Math.round(rect('.hpp-feature').width), offerCols: perRow('.hpp-checklist li'), offerH: Math.round(rect('.hpp-offer').height) };
                 var aside = rect('.hpp-faq__aside');
                 var acc = rect('.hpp-acc');
                 out.faq = { sideBySide: Math.abs(aside.top - acc.top) < 4, accW: Math.round(acc.width), qW: Math.round(rect('.hpp-acc__question').width), asidePos: getComputedStyle(root.querySelector('.hpp-faq__aside')).position };
@@ -179,6 +139,12 @@
             fetch('produktion-erlebniswelt.html', { cache: 'no-store' })
                 .then(function (response) { return response.text(); })
                 .then(function (html) {
+                    /* Die alte Seite (hamburgpapier-shop-produktion.de) ist offline. Die Vorschau
+                       nimmt die Videos daher aus dem lokalen Ordner Assents/. Mit ?remote=1 bleiben
+                       die Adressen im Block, wie sie im Shop stehen. */
+                    if (params.get('remote') !== '1') {
+                        html = html.split('https://hamburgpapier-shop-produktion.de/Assents/').join('/Assents/');
+                    }
                     /* createContextualFragment führt die enthaltenen Skripte aus – wie im Shop */
                     var fragment = document.createRange().createContextualFragment(html);
                     document.getElementById('vorschau-mount').appendChild(fragment);
